@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-07-07T00:00:00Z",
+    "research_status": "needs_refresh",
+    "data_freshness": {
+      "status": "needs_refresh",
+      "as_of": "2026-07-07",
+      "note": "This is a structure example. Financial figures, segment mix, valuation context, and recent events must be refreshed from primary sources before production use."
+    },
+    "language": "zh-CN"
+  },
+  "entity": {
+    "name": "NVIDIA Corporation",
+    "display_name": "NVIDIA 英伟达",
+    "type": "company",
+    "ticker": "NVDA",
+    "exchange": "NASDAQ",
+    "country_or_region": "United States",
+    "industry": "Semiconductors / AI Infrastructure"
+  },
+  "plain_summary": {
+    "one_liner": "英伟达可以被理解为 AI 时代的核心算力平台公司。",
+    "simple_explanation": "它不只是卖 GPU 芯片，还把芯片、服务器系统、网络互联和软件生态组合成一整套 AI 计算基础设施。",
+    "why_it_matters": "如果 AI 模型训练、推理和企业应用继续扩张，底层算力需求会直接影响英伟达的长期增长空间。",
+    "user_takeaway": "研究英伟达的重点不是只看 AI 热不热，而是看客户投入能否持续、竞争替代是否加速、市场预期是否已经很高。"
+  },
+  "modules": [
+    {
+      "id": "company_snapshot",
+      "title": "公司一眼看懂",
+      "summary": "英伟达站在 AI 产业链底层，为云厂商、模型公司和企业客户提供计算能力。",
+      "explanation": "普通用户可以把英伟达理解成 AI 基础设施的关键供应商。很多 AI 模型训练和运行需要大量高性能计算资源，英伟达提供的 GPU、系统和软件生态正是这个环节的重要组成部分。",
+      "findings": [
+        {
+          "claim": "英伟达的核心定位已经从图形芯片公司扩展为 AI 计算平台公司。",
+          "type": "inference",
+          "importance": "high",
+          "supporting_sources": ["src_latest_10k", "src_company_website"],
+          "plain_language": "它卖的不只是单颗芯片，而是一整套让 AI 运转起来的计算底座。"
+        }
+      ],
+      "front_end": {
+        "display_type": "value_chain",
+        "cards": [
+          {
+            "title": "产业链位置",
+            "body": "位于算力芯片和 AI 计算基础设施层。"
+          },
+          {
+            "title": "主要客户",
+            "body": "云平台、模型公司、企业 AI 团队和高性能计算用户。"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "它到底是干嘛的？",
+            "question": "用更简单的话解释英伟达是干什么的",
+            "intent": "explain"
+          },
+          {
+            "label": "为什么 AI 需要它？",
+            "question": "为什么 AI 训练和推理需要英伟达这样的算力平台",
+            "intent": "explain"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "medium",
+        "reason": "定位判断较稳定，但最新业务结构和客户需求需要刷新。"
+      }
+    },
+    {
+      "id": "business_model",
+      "title": "它怎么赚钱",
+      "summary": "主要通过数据中心、游戏、专业可视化、汽车等业务销售硬件、系统和相关平台能力。",
+      "explanation": "英伟达的赚钱方式可以理解为：客户为了获得更强的计算能力，购买它的 GPU、服务器系统、网络产品和软件生态。不同业务的周期不同，数据中心更受 AI 基础设施投入影响，游戏业务更受消费电子和新品周期影响。",
+      "findings": [
+        {
+          "claim": "数据中心业务是理解英伟达增长弹性的核心模块。",
+          "type": "hypothesis",
+          "importance": "high",
+          "supporting_sources": ["src_latest_10q"],
+          "plain_language": "如果 AI 算力投入继续强，数据中心业务通常最先体现出来。"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "segment_revenue_mix",
+          "plain_label": "收入结构",
+          "value": null,
+          "unit": "%",
+          "period": "latest_quarter",
+          "interpretation": "需要从最新财报刷新后再展示各业务占比。",
+          "source_id": "src_latest_10q"
+        }
+      ],
+      "front_end": {
+        "display_type": "business_cards",
+        "cards": [
+          {
+            "title": "数据中心",
+            "body": "面向 AI 训练、推理、云平台和企业计算需求。"
+          },
+          {
+            "title": "游戏",
+            "body": "面向玩家和创作者，受新品周期和消费需求影响。"
+          },
+          {
+            "title": "汽车和专业可视化",
+            "body": "体现平台能力向智能驾驶、设计、仿真等场景延伸。"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "数据中心为什么重要？",
+            "question": "英伟达数据中心业务为什么是核心增长来源",
+            "intent": "explain"
+          },
+          {
+            "label": "它只是卖芯片吗？",
+            "question": "英伟达的商业模式为什么不只是卖芯片",
+            "intent": "explain"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "medium",
+        "reason": "业务框架稳定，但分部收入和增长率必须用最新财报刷新。"
+      }
+    },
+    {
+      "id": "industry_position",
+      "title": "行业位置与竞争",
+      "summary": "英伟达的优势来自芯片性能、软件生态、系统能力和客户迁移成本的组合。",
+      "explanation": "在 AI 算力领域，客户看重的不只是单颗芯片参数，还看开发工具、软件生态、网络互联、供货能力和总拥有成本。英伟达的竞争压力主要来自自研芯片、ASIC、AMD 以及客户对成本和供应安全的考虑。",
+      "findings": [
+        {
+          "claim": "CUDA 和软件生态可能提高客户迁移成本。",
+          "type": "inference",
+          "importance": "high",
+          "supporting_sources": ["src_company_website", "src_competitor_materials"],
+          "plain_language": "客户一旦围绕某套工具开发了很多东西，换平台就不只是换硬件那么简单。"
+        }
+      ],
+      "front_end": {
+        "display_type": "mixed",
+        "cards": [
+          {
+            "title": "核心优势",
+            "body": "硬件、软件、网络和生态一起形成平台能力。"
+          },
+          {
+            "title": "主要竞争",
+            "body": "AMD、自研芯片、ASIC 和特定场景下的替代方案。"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "护城河是什么？",
+            "question": "英伟达的护城河到底来自哪里",
+            "intent": "explain"
+          },
+          {
+            "label": "谁可能替代它？",
+            "question": "哪些竞争者或替代方案可能影响英伟达",
+            "intent": "compare"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "medium",
+        "reason": "竞争格局变化较快，需要持续跟踪客户自研和竞品进展。"
+      }
+    },
+    {
+      "id": "financial_quality",
+      "title": "财务历史与质量",
+      "summary": "需要重点看收入增长、毛利率、现金流和资本开支之间是否匹配。",
+      "explanation": "一家高成长科技公司不能只看收入增长，还要看毛利率是否稳定、利润是否能转化为现金流、库存和资本开支是否释放压力。对英伟达来说，AI 需求带来的增长弹性需要和供需周期一起观察。",
+      "findings": [
+        {
+          "claim": "财务质量判断必须基于最新年度和季度数据。",
+          "type": "uncertainty",
+          "importance": "high",
+          "supporting_sources": ["src_latest_10k", "src_latest_10q"],
+          "plain_language": "这里不能凭印象说好或不好，必须回到最新财报数字。"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "gross_margin",
+          "plain_label": "毛利率",
+          "value": null,
+          "unit": "%",
+          "period": "latest_quarter",
+          "interpretation": "毛利率可以粗略理解为产品定价权和成本控制能力。",
+          "source_id": "src_latest_10q"
+        },
+        {
+          "name": "free_cash_flow",
+          "plain_label": "自由现金流",
+          "value": null,
+          "unit": "USD",
+          "period": "latest_fiscal_year",
+          "interpretation": "自由现金流能帮助判断利润是否真正变成可支配现金。",
+          "source_id": "src_latest_10k"
+        }
+      ],
+      "front_end": {
+        "display_type": "metric_grid",
+        "cards": [
+          {
+            "title": "看收入",
+            "body": "判断增长来自哪些业务，而不是只看总数。"
+          },
+          {
+            "title": "看毛利率",
+            "body": "判断产品和平台是否有定价能力。"
+          },
+          {
+            "title": "看现金流",
+            "body": "判断利润质量是否扎实。"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "毛利率怎么理解？",
+            "question": "用白话解释毛利率对英伟达意味着什么",
+            "intent": "metric_explain"
+          },
+          {
+            "label": "利润和现金流区别？",
+            "question": "为什么研究公司不能只看利润，还要看现金流",
+            "intent": "metric_explain"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "low",
+        "reason": "示例未填入最新财务数据，仅展示字段结构。"
+      }
+    },
+    {
+      "id": "price_and_expectations",
+      "title": "股价历史与市场预期",
+      "summary": "股价波动反映的不只是公司好坏，还反映市场对未来增长的期待变化。",
+      "explanation": "对英伟达这类高成长科技股，市场预期变化可能放大股价波动。研究股价历史的目的不是寻找买卖点，而是理解市场曾经如何奖励增长、惩罚失望，以及投资者需要承受多大的波动。",
+      "findings": [
+        {
+          "claim": "价格历史模块只能用于理解波动和预期，不能输出交易信号。",
+          "type": "fact",
+          "importance": "high",
+          "plain_language": "K 线和回撤只能帮助理解风险，不能告诉用户该买还是该卖。"
+        }
+      ],
+      "front_end": {
+        "display_type": "line_chart",
+        "cards": [
+          {
+            "title": "最大回撤",
+            "body": "帮助用户理解历史上可能经历过多大幅度的下跌。"
+          },
+          {
+            "title": "估值预期",
+            "body": "估值越高，公司越需要持续交出好结果。"
+          }
+        ],
+        "chart_data": {
+          "requires_market_data_refresh": true
+        },
+        "follow_up_buttons": [
+          {
+            "label": "最大回撤是什么？",
+            "question": "用白话解释最大回撤以及它为什么重要",
+            "intent": "metric_explain"
+          },
+          {
+            "label": "估值分位怎么理解？",
+            "question": "用白话解释估值分位和市场预期的关系",
+            "intent": "metric_explain"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "low",
+        "reason": "需要接入最新市场数据后才能展示具体价格和估值指标。"
+      }
+    },
+    {
+      "id": "growth_drivers",
+      "title": "未来看点",
+      "summary": "核心看点是 AI 算力需求、平台生态粘性、企业和主权 AI 建设能否持续。",
+      "explanation": "英伟达未来增长的关键，不只是 AI 概念本身，而是客户是否继续投入 AI 基础设施、推理需求是否扩大、软件生态是否保持粘性，以及供应链和政策环境是否允许需求顺利兑现。",
+      "findings": [
+        {
+          "claim": "AI 客户资本开支是需要持续跟踪的关键变量。",
+          "type": "hypothesis",
+          "importance": "high",
+          "supporting_sources": ["src_cloud_customer_capex"],
+          "plain_language": "如果大客户放慢建设数据中心，英伟达的订单节奏可能会受影响。"
+        }
+      ],
+      "front_end": {
+        "display_type": "text_card",
+        "cards": [
+          {
+            "title": "AI 训练和推理",
+            "body": "模型训练和应用落地都需要计算资源。"
+          },
+          {
+            "title": "软件生态",
+            "body": "开发者和客户围绕平台形成迁移成本。"
+          },
+          {
+            "title": "主权 AI 和企业 AI",
+            "body": "云厂商之外的需求可能成为新增变量。"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "什么是推理需求？",
+            "question": "AI 推理需求为什么会影响英伟达",
+            "intent": "explain"
+          },
+          {
+            "label": "要跟踪哪些信号？",
+            "question": "研究英伟达未来增长应该跟踪哪些关键变量",
+            "intent": "scenario_analysis"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "medium",
+        "reason": "增长驱动框架稳定，但需求强弱需要用最新客户和行业数据验证。"
+      }
+    },
+    {
+      "id": "risks_and_disconfirming_evidence",
+      "title": "风险与反证",
+      "summary": "最大风险来自需求放缓、竞争替代、出口管制、供应链和高预期带来的估值波动。",
+      "explanation": "研究风险不是为了预测坏事一定发生，而是提前知道哪些信号会削弱原来的增长故事。对英伟达来说，如果客户资本开支放缓、替代芯片成熟、政策限制升级或毛利率承压，都可能改变市场对它的判断。",
+      "findings": [
+        {
+          "claim": "客户资本开支放缓是核心反证信号之一。",
+          "type": "hypothesis",
+          "importance": "high",
+          "plain_language": "如果买算力的大客户少花钱，增长故事就需要重新检查。"
+        }
+      ],
+      "front_end": {
+        "display_type": "risk_cards",
+        "cards": [
+          {
+            "title": "需求风险",
+            "body": "AI 投入低于预期可能影响订单增长。",
+            "severity": "high",
+            "time_horizon": "medium"
+          },
+          {
+            "title": "竞争风险",
+            "body": "ASIC、自研芯片和竞品可能在部分场景形成替代。",
+            "severity": "medium",
+            "time_horizon": "long"
+          },
+          {
+            "title": "政策风险",
+            "body": "出口管制可能影响区域销售和产品配置。",
+            "severity": "medium",
+            "time_horizon": "medium"
+          },
+          {
+            "title": "估值风险",
+            "body": "高预期下，任何增速放缓都可能放大股价波动。",
+            "severity": "high",
+            "time_horizon": "short"
+          }
+        ],
+        "follow_up_buttons": [
+          {
+            "label": "最大风险是什么？",
+            "question": "英伟达最大的几类风险分别是什么",
+            "intent": "risk_deep_dive"
+          },
+          {
+            "label": "什么信号说明逻辑变了？",
+            "question": "哪些反证信号会削弱英伟达的长期逻辑",
+            "intent": "risk_deep_dive"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "medium",
+        "reason": "风险框架较稳定，但风险强度需要结合最新新闻和数据。"
+      }
+    },
+    {
+      "id": "recent_events",
+      "title": "近期事件与新闻解读",
+      "summary": "新闻需要分成长期逻辑、短期预期和噪音三类，而不是看到标题就下结论。",
+      "explanation": "英伟达相关新闻很多，用户最需要的是判断这条新闻是否真的改变公司长期赚钱能力。财报、产品节奏、客户订单和监管变化通常权重较高，单纯情绪化标题权重较低。",
+      "findings": [
+        {
+          "claim": "近期事件必须联网刷新后才能用于正式展示。",
+          "type": "uncertainty",
+          "importance": "high",
+          "plain_language": "新闻模块最容易过期，必须用最新资料更新。"
+        }
+      ],
+      "front_end": {
+        "display_type": "timeline",
+        "cards": [],
+        "follow_up_buttons": [
+          {
+            "label": "这条新闻重要吗？",
+            "question": "如何判断一条英伟达新闻是否重要",
+            "intent": "news_context"
+          },
+          {
+            "label": "长期逻辑还是短期情绪？",
+            "question": "怎么区分英伟达新闻是长期逻辑还是短期情绪",
+            "intent": "news_context"
+          }
+        ]
+      },
+      "confidence": {
+        "level": "low",
+        "reason": "近期事件必须实时刷新。"
+      }
+    }
+  ],
+  "source_audit": {
+    "sources": [
+      {
+        "id": "src_latest_10k",
+        "source_name": "Latest NVIDIA Form 10-K",
+        "source_type": "company_filing",
+        "published_at": "needs_refresh",
+        "url": "needs_refresh",
+        "used_for": ["business_model", "financial_quality", "risk_factors"],
+        "reliability": "high",
+        "freshness": "unknown"
+      },
+      {
+        "id": "src_latest_10q",
+        "source_name": "Latest NVIDIA Form 10-Q",
+        "source_type": "company_filing",
+        "published_at": "needs_refresh",
+        "url": "needs_refresh",
+        "used_for": ["segment_revenue", "recent_financials"],
+        "reliability": "high",
+        "freshness": "unknown"
+      }
+    ],
+    "missing_sources": [
+      "Latest earnings call transcript",
+      "Latest segment revenue table",
+      "Recent 90-day news timeline",
+      "Latest market data and valuation context",
+      "Cloud customer capex commentary"
+    ],
+    "refresh_required": true
+  },
+  "safety": {
+    "not_investment_advice": true,
+    "disclaimer": "内容仅用于帮助理解公司和行业，不构成投资建议、买卖建议或任何交易策略。",
+    "blocked_outputs": [
+      "buy_sell_recommendation",
+      "target_price",
+      "stop_loss_or_take_profit",
+      "short_term_price_prediction",
+      "personalized_financial_advice"
+    ]
+  }
+}
