@@ -6,6 +6,14 @@ Fin mind 是我在做个人投研时逐步研发的一款中文 AI 投资研究�
 
 ![Fin mind 首页预览](docs/images/fin-mind-home.jpg)
 
+## 在线 Demo
+
+Render 部署地址：
+
+[https://finmind-dbg3.onrender.com](https://finmind-dbg3.onrender.com)
+
+首次打开可能会因为 Render 免费实例冷启动而等待一小段时间。
+
 ## 当前状态
 
 - 默认展示 NVIDIA 英伟达研究页。
