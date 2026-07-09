@@ -3,16 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI Invest Insight | NVIDIA 英伟达</title>
+    <title>Fin mind | NVIDIA 英伟达</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="topbar">
       <div class="topbar__inner">
-        <a class="brand" href="#home" aria-label="AI Invest Insight">
-          <span class="brand__mark">AI</span>
-          <span>AI Invest Insight</span>
+        <a class="brand" href="#home" aria-label="Fin mind">
+          <span class="brand__mark">Fm</span>
+          <span>Fin mind</span>
         </a>
+        <nav class="topbar__nav" aria-label="页面导航">
+          <a href="#overview">档案</a>
+          <a href="#source-audit">来源</a>
+          <a href="#assistant">追问</a>
+        </nav>
         <p class="global-disclaimer">所有内容仅供学习交流，不构成投资建议。</p>
       </div>
     </header>
@@ -20,11 +25,15 @@
     <main class="page-shell">
       <section class="landing-hero" id="home" aria-label="首页入口">
         <div class="landing-hero__copy">
-          <p class="eyebrow">小而美的深度研究助手</p>
-          <h1>把一个科技标的研究透，再讲到普通投资者能听懂</h1>
+          <h1>研究 NVIDIA，不急着下结论</h1>
           <p>
             从公司业务、行业位置、财务历史、股价波动、新闻节奏和风险边界出发，帮助你建立理解框架，而不是替你做交易决定。
           </p>
+          <div class="hero-meta" aria-label="当前研究状态">
+            <span>默认示例：NVIDIA</span>
+            <span>结构化档案</span>
+            <span>来源需刷新</span>
+          </div>
           <form class="research-search" id="researchSearchForm">
             <label class="research-search__label" for="researchSearchInput">搜索公司、行业或主题</label>
             <div class="research-search__row">
@@ -46,19 +55,48 @@
           <p class="research-status" id="researchStatus" role="status" aria-live="polite">
             当前展示 NVIDIA 英伟达示例。搜索功能已接入后端研究接口，内容仍会遵守“不构成投资建议”的边界。
           </p>
-          <a class="primary-link" href="#overview">查看当前示例档案</a>
+          <div class="hero-actions">
+            <a class="primary-link" href="#overview">查看当前示例档案</a>
+            <a class="secondary-link" href="#source-audit">检查来源时效</a>
+          </div>
         </div>
         <div class="landing-hero__visual" aria-hidden="true">
-          <div class="company-card">
-            <div class="company-card__header">
-              <span class="company-logo">NV</span>
+          <div class="research-board">
+            <div class="company-card">
+              <div class="company-card__header">
+                <span class="company-logo company-logo--with-image" aria-label="NVIDIA">
+                  <svg class="company-logo__svg" viewBox="0 0 320 96" role="img" aria-label="NVIDIA">
+                    <g fill="currentColor">
+                      <path d="M14 24c34-19 77-19 111 0-33-10-65-8-92 7 23-6 45-3 65 7-25-6-49 0-66 18 14-9 30-12 48-6 14 5 25 15 32 29-15-19-34-25-55-16-14 5-24 16-30 31C15 72 10 48 14 24Z" />
+                      <path d="M70 39c16 0 29 11 32 27-11-12-24-16-39-10-10 4-18 12-22 24-3-10-1-18 4-26 5-8 13-14 25-15Z" />
+                      <path d="M65 62c11-5 23 0 30 12-10-6-19-6-27 0-5 3-9 8-11 15-2-11 1-21 8-27Z" />
+                    </g>
+                    <text x="142" y="63" fill="currentColor" font-size="42" font-weight="800" letter-spacing="1">NVIDIA</text>
+                  </svg>
+                  <span class="company-logo__fallback" hidden>NV</span>
+                </span>
+                <div>
+                  <p class="company-card__name" data-research-field="card-name">NVIDIA 英伟达</p>
+                  <p class="company-card__ticker" data-research-field="card-ticker">NASDAQ: NVDA</p>
+                </div>
+              </div>
+              <p class="company-card__tagline" data-research-field="card-tagline">AI 时代的算力基础设施提供者</p>
+              <p class="company-card__meta" data-research-field="card-meta">当前版本：默认展示英伟达示例，可搜索其他研究对象</p>
+            </div>
+            <div class="research-board__rows">
               <div>
-                <p class="company-card__name" data-research-field="card-name">NVIDIA 英伟达</p>
-                <p class="company-card__ticker" data-research-field="card-ticker">NASDAQ: NVDA</p>
+                <span>业务理解</span>
+                <strong>算力平台</strong>
+              </div>
+              <div>
+                <span>风险框架</span>
+                <strong>需求、竞争、政策</strong>
+              </div>
+              <div>
+                <span>证据状态</span>
+                <strong>样例需刷新</strong>
               </div>
             </div>
-            <p class="company-card__tagline" data-research-field="card-tagline">AI 时代的算力基础设施提供者</p>
-            <p class="company-card__meta" data-research-field="card-meta">当前版本：默认展示英伟达示例，可搜索其他研究对象</p>
           </div>
         </div>
       </section>
@@ -132,11 +170,11 @@
               如果把 AI 产业链想成五层蛋糕，英伟达主要站在最底层的算力芯片层。上面的云平台、模型公司和应用开发者，都需要稳定、强大的计算资源来支撑产品。
             </p>
             <div class="cake-stack" aria-label="AI 五层蛋糕结构">
-              <div>AI 应用层</div>
-              <div>模型与工具层</div>
-              <div>云平台层</div>
-              <div>数据与中间件层</div>
-              <div class="cake-stack__active">算力芯片层 · NVIDIA</div>
+              <div><span>AI 应用层</span><small>把模型能力交给用户</small></div>
+              <div><span>模型与工具层</span><small>训练、推理和开发工具</small></div>
+              <div><span>云平台层</span><small>承载算力和企业部署</small></div>
+              <div><span>数据与中间件层</span><small>数据流、调度和连接</small></div>
+              <div class="cake-stack__active"><span>算力芯片层 · NVIDIA</span><small>GPU、网络互联与 AI 计算平台</small></div>
             </div>
             <div class="plain-explainer">
               <h3>给普通投资者的一句话</h3>
@@ -534,11 +572,14 @@
           </section>
         </section>
 
-        <aside class="chat-panel" aria-label="AI 对话面板">
+        <aside class="chat-panel" id="assistant" aria-label="AI 对话面板">
           <div class="chat-panel__header">
             <div>
-              <h2>问问 AI 助手</h2>
-              <p>基于公开资料对英伟达进行解释与解读，不提供买卖建议。</p>
+              <h2>FinSmart</h2>
+              <p class="assistant-disclaimer">
+                <strong>仅供学习研究，不提供买卖建议。</strong>
+                <span>回答基于公开资料、本地检索上下文与 Zhipu GLM（默认 glm-4-flash）。</span>
+              </p>
             </div>
           </div>
 
@@ -553,13 +594,13 @@
           <div class="messages" id="messages" aria-live="polite">
             <article class="message message--ai">
               <p>你好，我会像研究助理一样帮你拆英伟达：先看它怎么赚钱，再看行业位置、历史表现、市场预期、新闻影响和风险边界。涉及买卖、目标价或止盈止损的问题，我会回到研究和风险框架来回答。</p>
-              <span>回答基于公开信息，不保证完全准确或最新，不构成投资建议。</span>
+              <span>基于 Zhipu GLM（默认 glm-4-flash）与公开信息生成，不保证完全准确或最新，不构成投资建议。</span>
             </article>
           </div>
 
           <form class="chat-form" id="chatForm">
             <input id="chatInput" type="text" placeholder="输入你想追问的问题" autocomplete="off" />
-            <button type="submit" aria-label="发送">发送</button>
+            <button type="submit" aria-label="发送"><span>发送</span></button>
           </form>
         </aside>
       </div>

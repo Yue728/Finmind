@@ -129,3 +129,131 @@
 - 验证结果：JS 语法检查通过，8 个后端测试全部通过。
 - 安全检查：`.env` 仍被 git 忽略；可公开文件和 git 历史中未发现用户提供的真实 API key。
 - 当前 GitHub 插件未在可安装列表中出现，后续可通过 GitHub 网页或 GitHub CLI 创建远端仓库并推送。
+
+### 第 8 步小切片：AkShare / Baostock 数据源接入骨架
+
+- 根据用户提出的“考虑接入数据源 AkShare 和 Baostock”，先实现统一数据源接口的最小后端切片。
+- 新增 `backend/dataSources/index.js`，支持识别 A 股代码，生成 AkShare 和 Baostock 候选 provider 计划。
+- 新增 `scripts/cn_data_provider.py`，作为 Node 后端到 Python 金融数据包的桥接脚本。
+- 新增 `docs/data-source-adapters.md`，记录 AkShare/Baostock 的定位、使用边界、环境变量和后续待做。
+- 更新 `backend/agent.js`，让 `/api/research` 返回 `data_sources` 诊断信息，并在未来开启外部源时把 provider 结果加入研究上下文。
+- 更新 `.env.example`，新增 `FIN_MIND_ENABLE_CN_DATA_SOURCES` 和 `FIN_MIND_PYTHON`。
+- 默认不安装依赖、不调用网络、不拉取真实行情，避免测试和 demo 依赖外部状态。
+- 产品边界保持不变：AkShare/Baostock 只作为 A 股市场数据和基础资料补充，不能替代官方公告、监管文件或交易所披露。
+- 验证命令：`/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js`。
+- 验证结果：10 个后端测试全部通过。
+- 验证命令：`/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check script.js`。
+- 验证命令：`/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check backend/dataSources/index.js`。
+- 验证命令：`python3 -m py_compile scripts/cn_data_provider.py`。
+- 验证结果：JS 和 Python 语法检查均通过。
+
+下一步应由用户确认是否开启真实 AkShare/Baostock 本地依赖安装与联网验证；确认前不要继续扩大第 8 步范围。
+
+### 第 8 步小切片：真实 AkShare / Baostock 依赖与 provider 验证
+
+- 用户确认继续下一步后，在项目内创建 `.venv` 并安装可选数据源依赖。
+- 新增 `requirements-data-sources.txt`，记录当前验证版本：`akshare==1.18.64`、`baostock==0.9.2`。
+- 更新 `.gitignore`，显式忽略 `.venv/`。
+- 加固 `backend/dataSources/index.js` 的 provider 输出解析，允许第三方库在 stdout/stderr 中混入登录日志。
+- 将 provider 默认超时从 15 秒放宽到 30 秒，避免 Baostock 在完整研究编排中偶发超时。
+- `scripts/cn_data_provider.py` 尝试把 Baostock 登录/登出日志导向 stderr；Node 层仍以最后一行 JSON 为准做容错。
+- 真实联网验证 `600519.SH`：
+  - Baostock 成功返回 `sh.600519` 的基础资料，名称为“贵州茅台”，并返回最近交易日历史行情。
+  - AkShare 安装成功，但访问 Eastmoney 上游时出现 SSL/连接异常；系统会把它记录为 provider 失败，而不是编造数据。
+- 完整 `runResearch({ query: "研究一下 600519.SH" })` 验证：
+  - 无 `ZHIPU_API_KEY` 时仍返回 NVIDIA demo fallback，保持现有兜底行为。
+  - `used_context` 第一项已包含 `baostock_snapshot`，证明启用数据源时 Baostock 真实结果进入研究上下文。
+  - `data_sources.diagnostics` 同时记录 AkShare 失败和 Baostock 成功。
+- 验证命令：`/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js`。
+- 验证结果：11 个后端测试全部通过。
+- 验证命令：`/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check backend/dataSources/index.js`。
+- 验证命令：`.venv/bin/python -m py_compile scripts/cn_data_provider.py`。
+- 验证结果：JS 和 Python 语法检查均通过。
+
+下一步建议：不要继续扩大免费聚合源范围，优先为 A 股补官方公告/交易所披露 provider，或为美股接 SEC EDGAR，确保高可信来源优先级落地。
+
+## 2026-07-09
+
+### 前端界面优化：研究工作台视觉整理
+
+- 根据用户“优化前端界面”的要求，在不推进新数据源能力、不改变后端研究逻辑的前提下，完成一轮 UI 优化。
+- 将页面品牌从 `AI Invest Insight` 调整为 `Fin mind`，标题和动态 document title 同步更新。
+- 优化顶部栏，新增轻量页面导航：档案、来源、追问。
+- 重做首屏信息层级：
+  - 将 hero 主文案改为“研究 NVIDIA，不急着下结论”。
+  - 新增当前研究状态 meta 行，强调默认示例、结构化档案和来源需刷新。
+  - 新增“检查来源时效”入口，强化证据意识。
+  - 将右侧视觉从单一公司卡片升级为研究看板，展示业务理解、风险框架和证据状态。
+- 统一 `styles.css` 设计 token、边框、圆角、按钮、卡片、审计提示和聊天面板样式，让页面更像研究工作台而不是营销页或交易终端。
+- 优化桌面和移动端响应式行为：
+  - 桌面端保留双栏研究内容 + 右侧 AI 助手。
+  - 中小屏取消粘性研究导航和粘性聊天栏，避免遮挡与布局挤压。
+  - 移动端搜索、聊天表单、模块卡片改为单列布局。
+- 产品安全边界保持不变：页面继续保留“不构成投资建议”提示，未新增买卖建议、目标价、止损止盈或短期预测功能。
+
+验证：
+
+- `node --check script.js` 通过。
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js` 通过，11 个测试全部成功。
+- 本地服务验证：
+  - 4174 端口已被占用，因此使用 `PORT=4180` 启动验证服务。
+  - 首次沙箱内监听端口遇到 `EPERM`，经授权后成功启动。
+  - 沙箱内访问本地端口受限，授权后 `curl http://127.0.0.1:4180/` 返回 `200 OK`，并确认 HTML 包含 `Fin mind`、`研究 NVIDIA，不急着下结论`、`research-board`、`检查来源时效` 和 `assistant` 等新界面结构。
+  - `/api/chat` 返回 `source: "zhipu"` 且有回答内容。
+  - `/api/research` 返回 `source: "zhipu_timeout"`，仍带有 `NVIDIA 英伟达` payload 和 data freshness；这符合此前已知的完整研究 prompt 较重问题，不是本次 UI 改动引入。
+- 浏览器自动化说明：
+  - Browser 插件控制接口本轮不可用。
+  - Playwright 包可用，但内置 Chromium 未安装；尝试使用系统 Chrome headless 时被当前环境中止。
+  - 使用桌面 Chrome 工具时，输入 localhost URL 被系统/输入工具改写，未能稳定打开本地页面；因此本轮以本地 HTTP、API 和测试验证为准。
+
+### 前端界面微调：logo、助手标注和液态玻璃效果
+
+- 根据用户反馈继续优化右侧界面和 AI 助手区域。
+- 新增 `assets/nvidia-logo.svg`，用透明 NVIDIA 风格公司标识替代原来的 `N英` / 字母占位符。
+- 调整 `script.js` 的公司 logo 渲染逻辑：
+  - NVIDIA / NVDA / 英伟达 payload 保留透明 logo。
+  - 其他研究对象仍可回退为两字母占位。
+- 将“问问 AI 助手”改名为“灵犀研究员”，让助手称呼更轻、更有陪伴感。
+- 将助手说明升级为醒目标注：
+  - 明确“仅供学习研究，不提供买卖建议”。
+  - 标明回答基于公开资料、本地检索上下文与 Zhipu GLM（默认 `glm-4-flash`）。
+  - 每条 AI 回答下方的小注也同步标明模型来源与非投资建议边界。
+- 将聊天发送按钮改为蓝绿渐变，并添加轻量箭头图形和 hover/active 状态。
+- 为右侧研究看板、公司卡片、助手面板、消息气泡和输入区加入克制的液态玻璃效果；保持内容可读性优先，不引入营销式装饰。
+
+验证：
+
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check script.js` 通过。
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js` 通过，11 个测试全部成功。
+
+### 前端界面修正：内联 logo、蛋糕层级和全局玻璃
+
+- 根据用户反馈继续修正视觉问题。
+- 将右侧公司 logo 从外链 `<img>` 改为内联 SVG，避免静态资源路径、缓存或 MIME 导致 logo 不显示；其他研究对象仍保留文字 fallback。
+- 重做“五层蛋糕”模块：
+  - 不再使用五个完全一样的矩形。
+  - 改为由窄到宽的阶梯式色块。
+  - 用绿色到蓝色渐变高亮 `算力芯片层 · NVIDIA`，明确当前公司所处位置。
+  - 移动端自动改为全宽纵向层级，避免文字挤压。
+- 扩大全局液态玻璃效果：
+  - 顶栏、搜索输入、入口卡片、公司 hero、研究导航、章节卡片和右侧聊天面板都使用半透明背景、模糊和高光边框。
+  - 图表容器、业务卡、指标卡、术语卡、风险卡、来源卡和新闻卡也统一为玻璃表面。
+  - 保持文字对比度和“不构成投资建议”提示可读性优先。
+
+验证：
+
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check script.js` 通过。
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js` 通过，11 个测试全部成功。
+
+### 前端界面修正：FinSmart 与公司 logo 显示
+
+- 根据用户截图反馈，将右侧聊天助手标题从“灵犀研究员”调整为 `FinSmart`。
+- 修正公司 logo 未显示的问题：
+  - 为初始 NVIDIA 公司标识添加 `company-logo--with-image` 状态。
+  - 改用 CSS 状态类控制 SVG logo 与文字 fallback 的显示，避免 `.company-logo__fallback { display: inline-flex; }` 覆盖 `[hidden]` 导致 `N英` fallback 仍然露出。
+  - 更新 `assets/nvidia-logo.svg` 为更宽的透明矢量 NVIDIA 标识，保持深色公司卡片背景一致。
+
+验证：
+
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check script.js` 通过。
+- `/Users/yue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/backend.test.js` 通过，11 个测试全部成功。

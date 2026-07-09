@@ -4,6 +4,7 @@ const path = require("node:path");
 const ROOT_DIR = path.resolve(__dirname, "..");
 const DEFAULT_PORT = 4173;
 const DEFAULT_ZHIPU_MODEL = "glm-4-flash";
+const DEFAULT_PYTHON_PATH = "python3";
 
 function parseEnvValue(value) {
   const trimmedValue = value.trim();
@@ -68,6 +69,9 @@ function getConfig() {
       process.env.ZHIPU_BASE_URL ||
       dotEnv.ZHIPU_BASE_URL ||
       "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    enableCnDataSources:
+      (process.env.FIN_MIND_ENABLE_CN_DATA_SOURCES || dotEnv.FIN_MIND_ENABLE_CN_DATA_SOURCES || "") === "1",
+    pythonPath: process.env.FIN_MIND_PYTHON || dotEnv.FIN_MIND_PYTHON || DEFAULT_PYTHON_PATH,
   };
 }
 

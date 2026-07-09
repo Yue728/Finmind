@@ -318,6 +318,8 @@ function renderEntity(payload) {
   const displayName = safeText(entity.display_name || entity.name, "NVIDIA 英伟达");
   const exchangeTicker = [entity.exchange, entity.ticker].filter(Boolean).join(": ");
   const cardLogo = document.querySelector(".company-logo");
+  const cardLogoImage = document.querySelector(".company-logo__svg");
+  const cardLogoFallback = document.querySelector(".company-logo__fallback");
   const firstLetters = displayName
     .split(/\s+/)
     .map((part) => part[0])
@@ -325,7 +327,7 @@ function renderEntity(payload) {
     .slice(0, 2)
     .toUpperCase();
 
-  document.title = `AI Invest Insight | ${displayName}`;
+  document.title = `Fin mind | ${displayName}`;
   setFieldText("entity-name", displayName);
   setFieldText("card-name", displayName);
   setFieldText("entity-ticker", exchangeTicker || entity.type || "研究对象");
@@ -336,8 +338,16 @@ function renderEntity(payload) {
   setFieldText("entity-industry", entity.industry || entity.type || "研究对象");
   setFieldText("entity-takeaway", summary.user_takeaway || summary.why_it_matters);
 
-  if (cardLogo && firstLetters) {
-    cardLogo.textContent = firstLetters;
+  if (cardLogo && cardLogoImage && cardLogoFallback) {
+    const isNvidiaEntity = ["nvidia", "nvda", "英伟达"].some((keyword) =>
+      displayName.toLowerCase().includes(keyword),
+    );
+
+    cardLogo.classList.toggle("company-logo--with-image", isNvidiaEntity);
+    cardLogo.classList.toggle("company-logo--with-fallback", !isNvidiaEntity);
+    cardLogoImage.hidden = !isNvidiaEntity;
+    cardLogoFallback.hidden = isNvidiaEntity;
+    cardLogoFallback.textContent = firstLetters || "FM";
   }
 }
 
@@ -567,7 +577,7 @@ function addMessage(text, role) {
 
   if (role === "ai") {
     const note = document.createElement("span");
-    note.textContent = "回答基于公开信息，不保证完全准确或最新，不构成投资建议。";
+    note.textContent = "基于 Zhipu GLM（默认 glm-4-flash）与公开信息生成，不保证完全准确或最新，不构成投资建议。";
     message.appendChild(note);
   }
 

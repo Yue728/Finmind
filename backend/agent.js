@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { getConfig } = require("./config");
 const { callZhipuChat } = require("./zhipuClient");
+const { collectExternalResearchContext } = require("./dataSources");
 const { buildChatMessages, buildResearchMessages } = require("./prompts");
 const { formatContext, retrieve } = require("./retrieval");
 const { buildTradingAdviceRefusal, isTradingAdviceQuestion } = require("./safety");
@@ -56,11 +57,13 @@ async function runResearch({ query }) {
   const config = getConfig();
   const sop = readDoc(config.rootDir, "docs/agent-research-sop.md");
   const schema = readDoc(config.rootDir, "docs/research-output-schema.json");
-  const chunks = retrieve({
+  const localChunks = retrieve({
     rootDir: config.rootDir,
     query,
     limit: 12,
   });
+  const externalContext = await collectExternalResearchContext({ query });
+  const chunks = [...externalContext.contexts, ...localChunks].slice(0, 16);
   const retrievedContext = formatContext(chunks);
 
   const messages = buildResearchMessages({
@@ -84,6 +87,7 @@ async function runResearch({ query }) {
     return {
       payload: fallback,
       used_context: chunks,
+      data_sources: externalContext,
       source: completion.error,
     };
   }
@@ -91,6 +95,7 @@ async function runResearch({ query }) {
   return {
     payload: completion.text,
     used_context: chunks,
+    data_sources: externalContext,
     source: "zhipu",
   };
 }

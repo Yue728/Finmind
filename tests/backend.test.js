@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const http = require("node:http");
 const { after, before, test } = require("node:test");
 const { answerChat } = require("../backend/agent");
+const { buildDataSourcePlan, normalizeAShareSymbol, parseProviderOutput } = require("../backend/dataSources");
 const { createServer } = require("../backend/server");
 const { isTradingAdviceQuestion } = require("../backend/safety");
 
@@ -131,6 +132,48 @@ test("/api/research 在没有 ZHIPU_API_KEY 时返回 NVIDIA 示例兜底 payloa
   assert.equal(response.body.payload.safety.not_investment_advice, true);
   assert.ok(Array.isArray(response.body.used_context));
   assert.ok(response.body.used_context.length > 0);
+  assert.equal(response.body.data_sources.diagnostics.reason, "market_not_supported");
+});
+
+test("A 股查询会生成 AkShare 和 Baostock 数据源计划，但默认不调用外部源", async () => {
+  const plan = buildDataSourcePlan("研究一下 600519.SH");
+
+  assert.equal(plan.market, "cn_a");
+  assert.equal(plan.symbol.symbol, "600519");
+  assert.equal(plan.symbol.exchange, "SH");
+  assert.deepEqual(
+    plan.providers.map((provider) => provider.id),
+    ["akshare", "baostock"],
+  );
+
+  const response = await postJson("/api/research", {
+    query: "研究一下 600519.SH",
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.data_sources.plan.market, "cn_a");
+  assert.equal(response.body.data_sources.diagnostics.enabled, false);
+  assert.equal(response.body.data_sources.diagnostics.reason, "cn_data_sources_disabled");
+});
+
+test("A 股代码识别支持沪深市场推断", () => {
+  assert.deepEqual(normalizeAShareSymbol("看看 000001"), {
+    symbol: "000001",
+    exchange: "SZ",
+    baostockCode: "sz.000001",
+  });
+  assert.deepEqual(normalizeAShareSymbol("研究 600519"), {
+    symbol: "600519",
+    exchange: "SH",
+    baostockCode: "sh.600519",
+  });
+});
+
+test("provider 输出解析能容忍第三方库 stdout 日志", () => {
+  const parsed = parseProviderOutput('login success!\n{"ok":true,"provider":"baostock"}\nlogout success!');
+
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.provider, "baostock");
 });
 
 test("/api/chat 对无效 JSON 返回 400", async () => {
