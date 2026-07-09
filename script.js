@@ -1,9 +1,14 @@
 const messages = document.querySelector("#messages");
 const chatForm = document.querySelector("#chatForm");
 const chatInput = document.querySelector("#chatInput");
-const questionButtons = document.querySelectorAll("[data-question]");
+const researchSearchForm = document.querySelector("#researchSearchForm");
+const researchSearchInput = document.querySelector("#researchSearchInput");
+const researchStatus = document.querySelector("#researchStatus");
 const rangeButtons = document.querySelectorAll(".range-tabs button");
+const searchExampleButtons = document.querySelectorAll("[data-search-query]");
+const researchFields = document.querySelectorAll("[data-research-field]");
 
+// 后端安全护栏是权威层；这里仅用于 API 不可用时的前端兜底体验。
 const blockedPatterns = [
   "该不该买",
   "该不该卖",
@@ -85,6 +90,473 @@ const answers = [
   },
 ];
 
+function normalizeResearchQuery(query) {
+  return query.trim().toLowerCase();
+}
+
+function isNvidiaQuery(query) {
+  const normalizedQuery = normalizeResearchQuery(query);
+  return ["nvidia", "nvda", "英伟达"].some((keyword) => normalizedQuery.includes(keyword));
+}
+
+function getResearchField(name) {
+  return document.querySelector(`[data-research-field="${name}"]`);
+}
+
+function safeText(value, fallback = "") {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+
+  const trimmedValue = value.trim();
+  return trimmedValue || fallback;
+}
+
+function findModule(payload, moduleId) {
+  if (!Array.isArray(payload?.modules)) {
+    return null;
+  }
+
+  return payload.modules.find((module) => module.id === moduleId) || null;
+}
+
+function setFieldText(name, value) {
+  const element = getResearchField(name);
+
+  if (!element) {
+    return;
+  }
+
+  const nextText = safeText(value);
+
+  if (nextText) {
+    element.textContent = nextText;
+  }
+}
+
+function createQuestionButton(label, question, className = "question-button") {
+  const button = document.createElement("button");
+  button.className = className;
+  button.type = "button";
+  button.textContent = safeText(label, "问 AI");
+
+  const safeQuestion = safeText(question);
+  if (safeQuestion) {
+    button.dataset.question = safeQuestion;
+  } else {
+    button.disabled = true;
+  }
+
+  return button;
+}
+
+function createParagraph(text, className) {
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+
+  if (className) {
+    paragraph.className = className;
+  }
+
+  return paragraph;
+}
+
+function translateFreshnessStatus(status) {
+  const labels = {
+    fresh: "新鲜",
+    acceptable: "可接受",
+    needs_refresh: "需要刷新",
+    stale: "已过期",
+    unknown: "未知",
+  };
+
+  return labels[status] || "未知";
+}
+
+function translateReliability(level) {
+  const labels = {
+    high: "高可信",
+    medium: "中可信",
+    low: "低可信",
+  };
+
+  return labels[level] || "可信度未知";
+}
+
+function translateConfidence(level) {
+  const labels = {
+    high: "高置信度",
+    medium: "中等置信度",
+    low: "低置信度",
+  };
+
+  return labels[level] || "置信度未知";
+}
+
+function translateSourceType(type) {
+  const labels = {
+    company_filing: "公司披露",
+    earnings_call: "财报电话会",
+    company_website: "公司官网",
+    regulatory: "监管文件",
+    industry_report: "行业报告",
+    news: "新闻",
+    market_data: "市场数据",
+    other: "其他",
+  };
+
+  return labels[type] || "其他";
+}
+
+function translateFreshnessNote(note) {
+  if (!note) {
+    return "当前内容需要结合最新官方披露、市场数据和新闻源继续刷新。";
+  }
+
+  if (note.includes("This is a structure example")) {
+    return "这是结构样例。财务数字、分部结构、估值背景和近期事件在正式使用前必须从主要来源刷新。";
+  }
+
+  return note;
+}
+
+function translateSourceName(name) {
+  const labels = {
+    "Latest NVIDIA Form 10-K": "最新 NVIDIA Form 10-K",
+    "Latest NVIDIA Form 10-Q": "最新 NVIDIA Form 10-Q",
+  };
+
+  return labels[name] || name;
+}
+
+function translateMissingSource(item) {
+  const labels = {
+    "Latest earnings call transcript": "最新财报电话会文字稿",
+    "Latest segment revenue table": "最新分部收入表",
+    "Recent 90-day news timeline": "最近 90 天新闻时间线",
+    "Latest market data and valuation context": "最新市场数据和估值背景",
+    "Cloud customer capex commentary": "云客户资本开支相关评论",
+  };
+
+  return labels[item] || item;
+}
+
+function getSourcesForModule(payload, moduleId, usedForAliases = []) {
+  const sources = payload?.source_audit?.sources;
+
+  if (!Array.isArray(sources)) {
+    return [];
+  }
+
+  const module = findModule(payload, moduleId);
+  const supportingSourceIds = new Set();
+
+  if (Array.isArray(module?.findings)) {
+    module.findings.forEach((finding) => {
+      if (Array.isArray(finding.supporting_sources)) {
+        finding.supporting_sources.forEach((sourceId) => supportingSourceIds.add(sourceId));
+      }
+    });
+  }
+
+  if (Array.isArray(module?.metrics)) {
+    module.metrics.forEach((metric) => {
+      if (metric.source_id) {
+        supportingSourceIds.add(metric.source_id);
+      }
+    });
+  }
+
+  return sources.filter(
+    (source) =>
+      supportingSourceIds.has(source.id) ||
+      (Array.isArray(source.used_for) &&
+        [moduleId, ...usedForAliases].some((usedFor) => source.used_for.includes(usedFor))),
+  );
+}
+
+function renderModuleAudit(containerName, module, sources) {
+  const container = getResearchField(containerName);
+
+  if (!container || !module) {
+    return;
+  }
+
+  const confidence = module.confidence || {};
+  const sourceText =
+    sources.length > 0
+      ? `关联来源：${sources.map((source) => translateSourceName(source.source_name)).join("、")}`
+      : "关联来源：当前样例未提供可直接追溯来源，需要补齐。";
+
+  container.replaceChildren(
+    createParagraph(`${translateConfidence(confidence.level)}：${safeText(confidence.reason, "该模块需要结合最新来源继续核验。")}`),
+    createParagraph(sourceText, "module-audit__source"),
+  );
+}
+
+function renderActionButtons(containerName, actions, fallbackLabelPrefix) {
+  const container = getResearchField(containerName);
+
+  if (!container || !Array.isArray(actions) || actions.length === 0) {
+    return;
+  }
+
+  container.replaceChildren(
+    ...actions.map((action, index) =>
+      createQuestionButton(
+        action.label || `${fallbackLabelPrefix} ${index + 1}`,
+        action.question,
+        "learn-more",
+      ),
+    ),
+  );
+}
+
+function renderEntity(payload) {
+  const entity = payload?.entity || {};
+  const summary = payload?.plain_summary || {};
+  const displayName = safeText(entity.display_name || entity.name, "NVIDIA 英伟达");
+  const exchangeTicker = [entity.exchange, entity.ticker].filter(Boolean).join(": ");
+  const cardLogo = document.querySelector(".company-logo");
+  const firstLetters = displayName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  document.title = `AI Invest Insight | ${displayName}`;
+  setFieldText("entity-name", displayName);
+  setFieldText("card-name", displayName);
+  setFieldText("entity-ticker", exchangeTicker || entity.type || "研究对象");
+  setFieldText("card-ticker", exchangeTicker || entity.country_or_region || "研究对象");
+  setFieldText("entity-summary", summary.one_liner || summary.simple_explanation);
+  setFieldText("card-tagline", summary.one_liner || "结构化研究对象");
+  setFieldText("card-meta", entity.industry || entity.country_or_region || "当前版本：结构化 payload 渲染");
+  setFieldText("entity-industry", entity.industry || entity.type || "研究对象");
+  setFieldText("entity-takeaway", summary.user_takeaway || summary.why_it_matters);
+
+  if (cardLogo && firstLetters) {
+    cardLogo.textContent = firstLetters;
+  }
+}
+
+function renderOverview(payload) {
+  const module = findModule(payload, "company_snapshot");
+  const summary = payload?.plain_summary || {};
+
+  setFieldText("overview-title", module?.title);
+  setFieldText("overview-summary", module?.summary || summary.simple_explanation);
+  setFieldText("overview-explanation", module?.explanation || summary.why_it_matters);
+  setFieldText("overview-takeaway", summary.user_takeaway || module?.findings?.[0]?.plain_language);
+  renderModuleAudit("overview-audit", module, getSourcesForModule(payload, "company_snapshot"));
+  renderActionButtons("overview-actions", module?.front_end?.follow_up_buttons, "深入理解");
+}
+
+function renderBusinessModel(payload) {
+  const module = findModule(payload, "business_model");
+  const cards = module?.front_end?.cards;
+  const actions = module?.front_end?.follow_up_buttons || [];
+  const container = getResearchField("business-list");
+
+  setFieldText("business-title", module?.title);
+  setFieldText("business-summary", module?.summary || module?.explanation);
+  renderModuleAudit("business-audit", module, getSourcesForModule(payload, "business_model"));
+
+  if (!container || !Array.isArray(cards) || cards.length === 0) {
+    return;
+  }
+
+  container.replaceChildren(
+    ...cards.map((card, index) => {
+      const article = document.createElement("article");
+      const textWrap = document.createElement("div");
+      const title = document.createElement("h3");
+      const body = document.createElement("p");
+      const action = actions[index] || {};
+      const cardTitle = safeText(card.title, `业务模块 ${index + 1}`);
+
+      title.textContent = cardTitle;
+      body.textContent = safeText(card.body, "该业务的详细数据需要后续接入来源后刷新。");
+      textWrap.append(title, body);
+      article.append(
+        textWrap,
+        createQuestionButton(action.label, action.question || `请用通俗语言解释${cardTitle}这部分业务`),
+      );
+
+      return article;
+    }),
+  );
+}
+
+function renderRiskList(payload) {
+  const module = findModule(payload, "risks_and_disconfirming_evidence");
+  const cards = module?.front_end?.cards;
+  const container = getResearchField("risk-list");
+
+  renderModuleAudit(
+    "risk-audit",
+    module,
+    getSourcesForModule(payload, "risks_and_disconfirming_evidence", ["risk_factors"]),
+  );
+
+  if (!container || !Array.isArray(cards) || cards.length === 0) {
+    renderActionButtons("risk-actions", module?.front_end?.follow_up_buttons, "风险追问");
+    return;
+  }
+
+  container.replaceChildren(
+    ...cards.map((card) => {
+      const article = document.createElement("article");
+      const severity = safeText(card.severity, "unknown");
+      const horizon = safeText(card.time_horizon, "unknown");
+      const label = document.createElement("span");
+      const title = document.createElement("h3");
+      const body = document.createElement("p");
+      const meta = document.createElement("p");
+      const metaStrong = document.createElement("strong");
+
+      label.textContent = severity === "high" ? "高风险" : "风险";
+      title.textContent = safeText(card.title, "待核验风险");
+      body.textContent = safeText(card.body, "该风险需要结合最新数据和来源继续核验。");
+      metaStrong.textContent = "时段与强度：";
+      meta.append(metaStrong, `${severity} / ${horizon}`);
+      article.append(label, title, body, meta);
+
+      return article;
+    }),
+  );
+
+  renderActionButtons("risk-actions", module?.front_end?.follow_up_buttons, "风险追问");
+}
+
+function renderFreshness(payload) {
+  const freshness = payload?.meta?.data_freshness || {};
+  const sourceAudit = payload?.source_audit || {};
+  const grid = getResearchField("freshness-grid");
+  const summary = getResearchField("freshness-summary");
+  const status = safeText(freshness.status, "unknown");
+  const asOf = safeText(freshness.as_of, "未知日期");
+  const note = safeText(
+    translateFreshnessNote(freshness.note),
+    "当前内容需要结合最新官方披露、市场数据和新闻源继续刷新。",
+  );
+
+  if (summary) {
+    summary.textContent = `数据状态：${translateFreshnessStatus(status)}；截至：${asOf}。${note}`;
+  }
+
+  if (!grid) {
+    return;
+  }
+
+  const statusCard = document.createElement("article");
+  const sourceCard = document.createElement("article");
+  const missingCard = document.createElement("article");
+
+  statusCard.append(
+    createParagraph("整体状态"),
+    Object.assign(document.createElement("strong"), { textContent: translateFreshnessStatus(status) }),
+    createParagraph(`截至 ${asOf}，不要把当前页面当成实时数据。`),
+  );
+  sourceCard.append(
+    createParagraph("已列来源"),
+    Object.assign(document.createElement("strong"), { textContent: `${sourceAudit.sources?.length || 0} 个` }),
+    createParagraph("优先展示官方披露和监管文件，后续再接入新闻与市场数据。"),
+  );
+  missingCard.append(
+    createParagraph("刷新需求"),
+    Object.assign(document.createElement("strong"), { textContent: sourceAudit.refresh_required ? "需要刷新" : "暂不需要" }),
+    createParagraph("缺少资料会在下方列出，避免把样例内容误读成最新研究。"),
+  );
+
+  grid.replaceChildren(statusCard, sourceCard, missingCard);
+}
+
+function renderSourceAudit(payload) {
+  const audit = payload?.source_audit || {};
+  const sourceList = getResearchField("source-list");
+  const missingList = getResearchField("missing-source-list");
+  const sources = Array.isArray(audit.sources) ? audit.sources : [];
+  const missingSources = Array.isArray(audit.missing_sources) ? audit.missing_sources : [];
+
+  if (sourceList) {
+    if (sources.length === 0) {
+      sourceList.replaceChildren(createParagraph("当前 payload 尚未提供可追溯来源。", "source-empty"));
+    } else {
+      sourceList.replaceChildren(
+        ...sources.map((source) => {
+          const article = document.createElement("article");
+          const title = document.createElement("h3");
+          const meta = document.createElement("p");
+          const usedFor = document.createElement("p");
+
+          title.textContent = safeText(translateSourceName(source.source_name), "未命名来源");
+          meta.textContent = `${translateSourceType(source.source_type)} · ${translateReliability(source.reliability)} · ${translateFreshnessStatus(source.freshness)} · 发布时间：${safeText(source.published_at, "待刷新")}`;
+          usedFor.textContent = `用于模块：${Array.isArray(source.used_for) ? source.used_for.join("、") : "待标注"}`;
+          article.append(title, meta, usedFor);
+
+          if (source.url && source.url !== "needs_refresh") {
+            const link = document.createElement("a");
+            link.href = source.url;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = "打开来源";
+            article.appendChild(link);
+          } else {
+            article.appendChild(createParagraph("URL 需要刷新后补齐。", "source-empty"));
+          }
+
+          return article;
+        }),
+      );
+    }
+  }
+
+  if (missingList) {
+    missingList.replaceChildren(
+      ...(missingSources.length > 0 ? missingSources : ["最新官方披露、新闻和市场数据仍需要刷新。"]).map((item) => {
+        const listItem = document.createElement("li");
+        listItem.textContent = translateMissingSource(item);
+        return listItem;
+      }),
+    );
+  }
+}
+
+function renderResearchPayload(payload) {
+  if (!payload || typeof payload !== "object") {
+    return;
+  }
+
+  renderEntity(payload);
+  renderOverview(payload);
+  renderBusinessModel(payload);
+  renderRiskList(payload);
+  renderFreshness(payload);
+  renderSourceAudit(payload);
+}
+
+async function loadSampleResearchPayload() {
+  try {
+    const response = await fetch("/docs/nvidia-research-output-example.json");
+    if (!response.ok) {
+      return;
+    }
+
+    const payload = await response.json();
+    renderResearchPayload(payload);
+  } catch {
+    // 保留静态 HTML 兜底。
+  }
+}
+
+function setResearchStatus(text, tone = "info") {
+  researchStatus.textContent = text;
+  researchStatus.classList.toggle("is-warning", tone === "warning");
+  researchStatus.classList.toggle("is-error", tone === "error");
+}
+
 function addMessage(text, role) {
   const message = document.createElement("article");
   message.className = `message message--${role}`;
@@ -144,6 +616,86 @@ async function requestAgentAnswer(question) {
   return payload.answer;
 }
 
+async function requestResearch(query) {
+  const response = await fetch("/api/research", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("research_request_failed");
+  }
+
+  return response.json();
+}
+
+function describeResearchResult(query, result) {
+  const displayName = result.payload?.entity?.display_name || "当前示例";
+  const isDemoFallback = result.source === "missing_api_key" && displayName === "NVIDIA 英伟达";
+
+  if (isDemoFallback && !isNvidiaQuery(query)) {
+    return {
+      tone: "warning",
+      text: `已收到“${query}”的研究请求。当前未配置模型 key，页面暂时展示 NVIDIA 英伟达演示兜底内容，不代表已经完成对“${query}”的研究。`,
+    };
+  }
+
+  if (isDemoFallback) {
+    return {
+      tone: "warning",
+      text: `已加载 ${displayName} 演示兜底内容。当前未配置模型 key，财务数据、新闻和近期事件仍需要接入可信数据源后刷新。`,
+    };
+  }
+
+  if (result.source === "zhipu_timeout") {
+    return {
+      tone: "warning",
+      text: `“${query}”的完整研究生成时间较长，本次请求已超时。API key 已生效，后续需要把完整研究改成异步任务或缩短研究 prompt。`,
+    };
+  }
+
+  if (result.source && result.source !== "zhipu") {
+    return {
+      tone: "warning",
+      text: `“${query}”的研究请求已发送，但模型返回异常：${result.source}。当前仍保留页面默认示例内容。`,
+    };
+  }
+
+  return {
+    tone: "info",
+    text: `已生成“${query}”的研究结果：${displayName}。当前页面的数据驱动渲染会在后续步骤继续完善。`,
+  };
+}
+
+function submitResearchSearch(query) {
+  const trimmedQuery = query.trim();
+
+  if (!trimmedQuery) {
+    researchSearchInput.focus();
+    return;
+  }
+
+  setResearchStatus(`正在研究“${trimmedQuery}”...`);
+
+  requestResearch(trimmedQuery)
+    .then((result) => {
+      renderResearchPayload(result.payload);
+      const status = describeResearchResult(trimmedQuery, result);
+      setResearchStatus(status.text, status.tone);
+    })
+    .catch(() => {
+      setResearchStatus(
+        `“${trimmedQuery}”的研究请求暂时失败。请稍后重试，或先查看当前 NVIDIA 示例档案。`,
+        "error",
+      );
+    });
+}
+
 function sendQuestion(question) {
   const trimmedQuestion = question.trim();
 
@@ -170,10 +722,24 @@ chatForm.addEventListener("submit", (event) => {
   sendQuestion(chatInput.value);
 });
 
-questionButtons.forEach((button) => {
+researchSearchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitResearchSearch(researchSearchInput.value);
+});
+
+searchExampleButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    sendQuestion(button.dataset.question);
+    researchSearchInput.value = button.dataset.searchQuery;
+    submitResearchSearch(button.dataset.searchQuery);
   });
+});
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-question]");
+
+  if (button) {
+    sendQuestion(button.dataset.question);
+  }
 });
 
 rangeButtons.forEach((button) => {
@@ -182,3 +748,10 @@ rangeButtons.forEach((button) => {
     button.classList.add("is-active");
   });
 });
+
+window.finMindResearch = {
+  renderResearchPayload,
+  researchFields,
+};
+
+loadSampleResearchPayload();

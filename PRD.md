@@ -1,113 +1,126 @@
-# Fin mind PRD
+# Fin mind 产品需求文档
 
-## 1. Product Name
+## 1. 产品名称
 
-Fin mind is an AI-assisted investment research learning tool for ordinary investors.
+Fin mind 是一个面向普通投资者的 AI 辅助投资研究学习工具。
 
-## 2. Product Vision
+## 2. 产品愿景
 
-Fin mind helps users understand a company, industry, or investment theme through clear research structure, plain-language explanations, risk framing, and follow-up questions. It does not provide buy/sell advice, price targets, stop-loss levels, short-term predictions, or portfolio instructions.
+Fin mind 通过清晰的研究结构、白话解释、风险框架和追问能力，帮助用户理解一家公司、一个行业或一个投资主题。它不提供买卖建议、目标价、止损止盈、短期预测或组合配置指令。
 
-The product is intended to support many companies, industries, and investment themes through a search-first experience. NVIDIA is only the first example dataset and default demo used to validate the research experience, agent workflow, safety boundaries, and frontend presentation model.
+产品目标是通过搜索优先的体验，支持多家公司、多个行业和多个投资主题。NVIDIA 只是第一个示例数据集和默认 demo，用于验证研究体验、agent 工作流、安全边界和前端呈现模型。
 
-## 3. Target Users
+## 3. 目标用户
 
-- Ordinary investors who want to understand a company before forming their own view.
-- Beginner to intermediate investors who find financial terms, filings, and news overwhelming.
-- Users who want a research assistant that explains business logic and risk instead of giving trading signals.
+- 想在形成自己观点前先看懂一家公司的普通投资者。
+- 面对金融术语、公告文件和新闻信息时容易感到吃力的初级到中级投资者。
+- 想要研究助手解释商业逻辑和风险，而不是给交易信号的用户。
 
-## 4. Core User Need
+## 4. 核心用户需求
 
-Users do not just need more financial information. They need help turning scattered information into a clear understanding framework:
+用户需要的不只是更多金融信息，而是有人帮他们把分散信息整理成清晰的理解框架：
 
-- What does the company do?
-- How does it make money?
-- Where is it positioned in the industry chain?
-- What has changed historically?
-- What expectations are embedded in the market narrative?
-- What future drivers matter most?
-- What could invalidate the bull case?
-- Which news items matter, and which are noise?
+- 这家公司是做什么的？
+- 它怎么赚钱？
+- 它在产业链里处于什么位置？
+- 历史上发生了什么变化？
+- 市场叙事里已经包含了哪些预期？
+- 未来最重要的驱动因素是什么？
+- 什么因素可能推翻原来的乐观逻辑？
+- 哪些新闻重要，哪些只是噪音？
 
-## 5. Current Product Scope
+## 5. 当前产品范围
 
-### 5.1 Search-First Research Experience
+### 5.1 搜索优先的研究体验
 
-Users should be able to enter a company, industry, or investment theme and receive a structured research page. The current implementation uses NVIDIA as the first example and includes:
+用户应该能够输入公司、行业或投资主题，并获得结构化研究页面。当前实现以 NVIDIA 作为第一个示例，包含：
 
-- Company overview in plain language.
-- Business and revenue structure explanation.
-- Industry-chain position.
-- Historical financial and price movement overview.
-- Basic term explanations such as valuation percentile, maximum drawdown, gross margin, candlestick chart, moving average, turnover, and volatility.
-- Future growth drivers and assumptions.
-- Risk checklist.
-- Recent event interpretation framework.
+- 用白话解释公司概览。
+- 解释业务和收入结构。
+- 说明产业链位置。
+- 概览历史财务表现和价格走势。
+- 解释基础术语，例如估值分位、最大回撤、毛利率、K 线、均线、换手率和波动率。
+- 梳理未来增长驱动和隐含假设。
+- 提供风险清单。
+- 提供近期事件解读框架。
 
-### 5.2 AI Follow-Up Assistant
+### 5.2 AI 追问助手
 
-Users can click preset questions or type their own follow-up questions. The assistant should:
+用户可以点击预设问题，也可以输入自己的追问。助手应该：
 
-- Answer in plain language.
-- Base answers on retrieved local research context when available.
-- Refuse direct trading advice.
-- State uncertainty when data is insufficient.
-- Keep the answer focused on business, industry, financial quality, risks, and research method.
+- 用白话回答。
+- 在可用时基于本地检索到的研究上下文回答。
+- 拒绝直接交易建议。
+- 在数据不足时说明不确定性。
+- 将回答聚焦在业务、行业、财务质量、风险和研究方法上。
 
-### 5.3 Backend Research Agent Foundation
+### 5.3 后端研究 Agent 基础
 
-The backend provides:
+后端提供：
 
-- `POST /api/chat` for page follow-up questions.
-- `POST /api/research` for full research generation from a user query.
-- Local retrieval over the research SOP, schema, and sample NVIDIA payload.
-- Optional Zhipu API integration through environment variables.
-- Local fallback behavior when no API key is configured.
+- `POST /api/chat`：用于页面追问。
+- `POST /api/research`：用于根据用户查询生成完整研究内容。
+- 基于研究 SOP、schema 和 NVIDIA 示例 payload 的本地检索。
+- 通过环境变量配置的可选 Zhipu API 集成。
+- 未配置 API key 时的本地兜底行为。
 
-## 6. User Journey
+## 6. 用户路径
 
-1. User lands on Fin mind and sees a search input plus the product safety disclaimer.
-2. User searches for a company, industry, or theme, such as "NVIDIA", "AI chips", "cloud computing", or "new energy vehicles".
-3. Fin mind identifies the research object and generates or loads a structured research page.
-4. User scans high-level modules: overview, business model or industry structure, historical performance, price or market context where relevant, drivers, risks, and recent events.
-5. User clicks module-specific questions to go deeper.
-6. User asks custom follow-up questions in the chat panel.
-7. The assistant explains the topic without giving trading instructions.
-8. User leaves with a clearer research framework and a list of variables to track.
+1. 用户进入 Fin mind，看到搜索输入框和产品安全提示。
+2. 用户搜索公司、行业或主题，例如 "NVIDIA"、"AI chips"、"cloud computing" 或 "new energy vehicles"。
+3. Fin mind 识别研究对象，并生成或加载结构化研究页面。
+4. 用户浏览高层模块：概览、商业模式或行业结构、历史表现、相关价格或市场背景、驱动因素、风险和近期事件。
+5. 用户点击模块内问题继续深入。
+6. 用户在聊天面板中提出自定义追问。
+7. 助手解释相关主题，但不提供交易指令。
+8. 用户带着更清晰的研究框架和需要跟踪的关键变量离开。
 
-## 7. Safety And Compliance Boundaries
+## 7. 安全与合规边界
 
-Fin mind must consistently state that content is for learning and research only. The product must not:
+Fin mind 必须始终说明内容仅供学习和研究。产品不得：
 
-- Tell users whether to buy, sell, hold, add, reduce, or short.
-- Provide target prices, stop-loss, take-profit, or short-term price predictions.
-- Present historical charts as trading signals.
-- Claim real-time accuracy when the data is not refreshed.
-- Hide uncertainty or invent data.
+- 告诉用户是否应该买入、卖出、持有、加仓、减仓或做空。
+- 提供目标价、止损、止盈或短期价格预测。
+- 把历史图表包装成交易信号。
+- 在数据未刷新时声称具备实时准确性。
+- 隐藏不确定性或编造数据。
 
-## 8. Success Criteria
+## 8. 成功标准
 
-The prototype is successful if:
+原型成功的标准是：
 
-- A user can search for a research object and understand the resulting company, industry, or theme without needing prior finance knowledge.
-- The NVIDIA example proves the target depth and presentation quality for future entities.
-- The assistant refuses trading-advice questions while still being helpful.
-- The frontend clearly separates business explanation, historical observation, future assumptions, and risk.
-- The backend can run locally with no API key and can call Zhipu when configured.
-- Future developers can add more companies or data sources without rewriting the whole app.
+- 用户可以搜索一个研究对象，并在不具备专业金融知识的情况下理解对应公司、行业或主题。
+- NVIDIA 示例能证明未来研究对象应达到的深度和呈现质量。
+- 助手能拒绝交易建议类问题，同时仍然保持有帮助。
+- 前端能清楚区分业务解释、历史观察、未来假设和风险。
+- 后端可以在没有 API key 的情况下本地运行，也可以在配置后调用 Zhipu。
+- 后续开发者可以添加更多公司或数据源，而不需要重写整个应用。
 
-## 9. Out Of Scope For The Current Prototype
+## 9. 当前原型不包含的范围
 
-- Brokerage integration.
-- User accounts and portfolios.
-- Real-time market data.
-- Automated buy/sell recommendations.
-- Personalized financial advice.
-- Production-grade multi-company coverage beyond the first dynamic search flow.
-- Production-grade data ingestion from filings, transcripts, news, and market feeds.
+- 券商集成。
+- 用户账号和投资组合。
+- 实时市场数据。
+- 自动化买卖建议。
+- 个性化金融建议。
+- 超出第一版动态搜索流程的生产级多公司覆盖。
+- 来自公告、电话会、新闻和市场数据源的生产级数据接入。
 
-## 10. Open Product Questions
+## 10. 待确认的产品问题
 
-- Which market should be prioritized after the NVIDIA example: US tech stocks, Hong Kong stocks, A-shares, ETFs, or industries/themes?
-- Should the user experience focus more on beginner education, serious research workflow, or both with separate modes?
-- Which data sources are acceptable for the next phase: official filings only, selected news sources, paid APIs, or user-provided documents?
+- NVIDIA 示例之后，应该优先覆盖哪个市场：美股科技股、港股、A 股、ETF，还是行业/主题？
+- 用户体验应该更偏新手教育、更偏严肃研究工作流，还是通过不同模式同时支持两者？
+- 下一阶段可以接受哪些数据源：仅官方公告、精选新闻源、付费 API，还是用户上传文档？
+
+## 11. 已确认的数据策略
+
+- 第一阶段优先研究科技题材下的优质公司，市场范围可以覆盖美股、A 股和港股。
+- 行业和主题可以细化到 ASIC 等产业链环节，并逐步构建完整产业链图谱。
+- 数据来源采用本地文件 + 搜索 + 金融 API 的组合。
+- 美股优先接 SEC EDGAR，公司官网和 Yahoo Finance 作为补充。
+- 新闻源需要白名单和可信度标记。
+- 每个研究模块至少带来源，并提示风险；前端默认折叠展示来源。
+- 来源冲突时需要标记冲突，优先推荐更高可信度来源，并保留其他口径供用户选择。
+- 数据不够新时仍可基于现有资料生成，但必须标注时效性。
+- 资料不足时给出资料不足提示，并引导用户提供相关资料继续研究。
+- Agent 可以做情景分析，但不能给投资动作。

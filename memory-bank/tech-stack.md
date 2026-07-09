@@ -1,78 +1,81 @@
-# Fin mind Tech Stack
+# Fin mind 技术栈
 
-## 1. Current Stack
+## 1. 当前技术栈
 
-Fin mind currently uses a deliberately simple web stack:
+Fin mind 当前使用刻意保持简单的 Web 技术栈：
 
-- Frontend: static HTML, CSS, and vanilla JavaScript.
-- Backend: Node.js with the built-in `http` module.
-- Agent provider: Zhipu chat completions API, configured by environment variables.
-- Retrieval: local file-based lexical retrieval over docs and example JSON.
-- Data files: Markdown and JSON under `docs/`.
+- 前端：静态 HTML、CSS 和原生 JavaScript。
+- 后端：Node.js，使用内置 `http` 模块。
+- Agent 提供方：Zhipu chat completions API，通过环境变量配置。
+- 检索：当前为基于本地文件的词法检索，未来升级为关键词 + 向量混合检索。
+- 数据文件：`docs/` 下的 Markdown 和 JSON。
 
-This stack is simple, inspectable, and suitable for a prototype where the main unknown is product behavior rather than framework complexity.
+这套技术栈简单、易检查，适合当前原型阶段。此时最大的未知数是产品行为，而不是框架复杂度。
 
-## 2. Recommended Near-Term Stack
+## 2. 近期推荐技术栈
 
-Keep the current stack for the next few implementation steps:
+接下来几个实施步骤继续保留当前技术栈：
 
-- Continue using static HTML/CSS/JS while adding the first search-driven research flow.
-- Continue using Node built-ins for the backend until routing, middleware, or deployment needs justify Express or another framework.
-- Keep local Markdown/JSON research materials as the first corpus.
-- Keep environment-based model configuration.
-- Add tests using Node's built-in `node:test` module when behavior becomes more modular.
+- 继续使用静态 HTML/CSS/JS，同时加入第一版搜索驱动研究流程。
+- 后端继续使用 Node 内置能力，直到路由、中间件或部署需求足以证明需要 Express 或其他框架。
+- 继续把本地 Markdown/JSON 研究材料作为第一版语料库。
+- 数据接入方向采用本地文件 + 搜索 + 金融 API；具体来源和时效性规则见 `memory-bank/data-source-policy.md`。
+- 继续使用环境变量配置模型。
+- 当行为开始模块化后，使用 Node 内置 `node:test` 增加测试。
 
-## 3. Why This Stack Fits
+## 3. 为什么这套技术栈合适
 
-- Low setup cost: no package install is needed for the current app.
-- Easy local review: a developer can read the whole system quickly.
-- Strong enough for current needs: static frontend plus two API endpoints covers the current prototype and first search flow.
-- Clear safety boundary: API keys stay server-side.
-- Future-compatible: structured JSON payloads can later feed a React/Next.js or server-rendered frontend if the product expands.
+- 启动成本低：当前应用不需要安装依赖。
+- 本地审查容易：开发者可以很快读完整个系统。
+- 足够覆盖当前需求：静态前端加两个 API endpoint，可以支撑当前原型和第一版搜索流程。
+- 安全边界清晰：API key 留在服务端。
+- 未来兼容：如果产品扩展，结构化 JSON payload 之后可以接入 React/Next.js 或服务端渲染前端。
 
-## 4. When To Upgrade
+## 4. 什么时候升级
 
-Upgrade only when there is a concrete need:
+只有出现明确需求时再升级：
 
-- Add Express or Fastify when route count, validation, middleware, or deployment requirements grow.
-- Add a frontend framework when company pages become fully dynamic and component reuse becomes painful.
-- Add a database when the product needs saved research sessions, users, notes, or cached external data.
-- Add a vector database or search service when local lexical retrieval becomes too weak.
-- Add a background job system when external data ingestion becomes scheduled and multi-step.
+- 当路由数量、校验、中间件或部署要求增长时，再加入 Express 或 Fastify。
+- 当公司页面完全动态化、组件复用变得痛苦时，再加入前端框架。
+- 当产品需要保存研究会话、用户、笔记或外部数据缓存时，再加入数据库。
+- 当本地词法检索不够用时，按关键词 + 向量混合检索方向加入向量数据库或搜索服务。
+- 当外部数据接入变成定时、多步骤流程时，再加入后台任务系统。
 
-## 5. Environment Variables
+## 5. 环境变量
 
-- `PORT`: local server port. Defaults to `4173`.
-- `ZHIPU_API_KEY`: optional Zhipu API key.
-- `ZHIPU_MODEL`: optional model name. Defaults to `glm-4-flash`.
-- `ZHIPU_BASE_URL`: optional compatible chat completions endpoint.
+- `PORT`：本地服务器端口，默认 `4173`。
+- `ZHIPU_API_KEY`：可选 Zhipu API key。
+- `ZHIPU_MODEL`：可选模型名，默认 `glm-4-flash`。
+- `ZHIPU_BASE_URL`：可选的兼容 chat completions endpoint。
 
-## 6. Local Run Command
+后端优先读取启动命令里的环境变量；如果没有，会读取项目根目录 `.env`。`.env` 已加入 `.gitignore`，不要提交真实 API key。
+
+## 6. 本地运行命令
 
 ```bash
 node backend/server.js
 ```
 
-Then open:
+然后打开：
 
 ```text
 http://127.0.0.1:4173
 ```
 
-With Zhipu enabled:
+启用 Zhipu 时：
 
 ```bash
-ZHIPU_API_KEY="your-api-key" ZHIPU_MODEL="glm-4-flash" node backend/server.js
+ZHIPU_API_KEY="你的-api-key" ZHIPU_MODEL="glm-4-flash" node backend/server.js
 ```
 
-## 7. Testing Strategy
+## 7. 测试策略
 
-Near-term testing should focus on:
+近期测试重点：
 
-- Backend safety guardrails for trading-advice questions.
-- `/api/chat` fallback behavior without an API key.
-- `/api/research` fallback payload shape.
-- Static file serving and path traversal protection.
-- Frontend smoke testing through a browser once UI changes are made.
+- 后端对交易建议类问题的安全护栏。
+- 未配置 API key 时 `/api/chat` 的兜底行为。
+- `/api/research` 的兜底 payload 结构。
+- 静态文件服务和路径穿越保护。
+- UI 变化后，通过浏览器做前端冒烟测试。
 
-Use manual browser checks for visual layout until the app has enough JavaScript logic to justify automated browser tests.
+在应用拥有足够多 JavaScript 逻辑、值得引入自动化浏览器测试前，视觉布局先用手动浏览器检查。

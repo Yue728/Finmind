@@ -1,80 +1,99 @@
-# Fin mind Architecture
+# Fin mind 架构说明
 
-## Overview
+## 概览
 
-Fin mind is currently a dependency-light local web app:
+Fin mind 当前是一个轻依赖的本地 Web 应用：
 
-- Static frontend files currently render the NVIDIA example for the broader search-first research product.
-- A Node HTTP server serves the frontend and exposes API endpoints.
-- The backend can call Zhipu when configured, but works with local fallback behavior when no API key exists.
-- Local Markdown and JSON files serve as the first research corpus and demo fallback.
+- 静态前端文件当前渲染 NVIDIA 示例，用于服务更广泛的搜索优先研究产品。
+- Node HTTP server 负责提供前端文件并暴露 API endpoint。
+- 后端在已配置时可以调用 Zhipu；没有 API key 时使用本地兜底行为。
+- 本地 Markdown 和 JSON 文件作为第一版研究语料库和 demo fallback。
+- 数据接入方向采用本地文件、搜索和金融 API 组合，具体来源规则见 `memory-bank/data-source-policy.md`。
 
-## Root Files
+## 根目录文件
 
-- `PRD.md`: Product requirements document. Defines product vision, target users, scope, safety boundaries, and open product questions.
-- `AGENTS.md`: Instructions for Codex and other coding agents working in this repository.
-- `CLAUDE.md`: Instructions for Claude-style coding agents working in this repository.
-- `.env.example`: Example environment variables for model integration.
-- `.gitignore`: Keeps local OS files, secrets, and dependency folders out of git.
-- `index.html`: Main static frontend page. Currently shows the NVIDIA example; should evolve into a search-first research interface.
-- `styles.css`: Visual styling for layout, cards, charts, chat panel, responsive behavior, and disclaimers.
-- `script.js`: Frontend behavior for chat submission, preset prompts, local fallback answers, blocked question fallback, and range tab UI.
+- `PRD.md`：产品需求文档。定义产品愿景、目标用户、范围、安全边界和待确认问题。
+- `README.md`：面向 GitHub 公开展示的入口文档，说明产品定位、运行方式、测试、部署建议和 vibe coding 过程。
+- `package.json`：项目元数据和 npm 脚本入口，提供 `start`、`test` 和 `check`。
+- `AGENTS.md`：给 Codex 和其他在本仓库工作的 coding agent 的指令。
+- `CLAUDE.md`：给 Claude 风格 coding agent 的指令。
+- `.env.example`：模型集成所需环境变量示例。
+- `.gitignore`：避免本地系统文件、密钥和依赖目录进入 git。
+- `index.html`：主静态前端页面。当前提供搜索优先入口，并在关键展示区域提供 `data-research-field` 锚点，用于接收结构化研究 payload 渲染。
+- `styles.css`：布局、卡片、图表、聊天面板、响应式行为和免责声明的视觉样式。
+- `script.js`：前端行为，包括聊天提交、搜索提交、结构化研究 payload 渲染、数据新鲜度和来源审计渲染、本地兜底回答、问题拦截兜底和时间范围 tab UI。
+- `tests/backend.test.js`：后端冒烟测试，覆盖安全护栏和无 API key 时的 API 兜底行为。
 
-## Backend
+## 后端
 
-- `backend/server.js`: Creates the HTTP server, serves static files, exposes `POST /api/chat` and `POST /api/research`, and handles JSON responses.
-- `backend/config.js`: Centralizes root directory, port, Zhipu model, API key, and base URL configuration.
-- `backend/agent.js`: Orchestrates chat answers and research generation. Enforces backend trading-advice guardrail before model calls.
-- `backend/prompts.js`: Defines investment safety rules and builds messages for chat and research agent calls.
-- `backend/retrieval.js`: Builds a local text corpus from docs and sample JSON, scores chunks lexically, and formats retrieved context.
-- `backend/zhipuClient.js`: Calls a Zhipu-compatible chat completions endpoint. Returns structured failure when no API key or API error occurs.
+- `backend/server.js`：创建 HTTP server，提供静态文件，暴露 `POST /api/chat` 和 `POST /api/research`，并处理 JSON 响应。
+- `backend/server.js` 同时负责 API 请求体校验：无效 JSON 返回 `400 invalid_json`，缺少 `question` 返回 `400 missing_question`，缺少 `query` 返回 `400 missing_query`。
+- `backend/config.js`：集中管理根目录、端口、Zhipu 模型、API key 和 base URL 配置。优先读取进程环境变量；没有进程环境变量时，会读取项目根目录 `.env`。测试可通过 `FIN_MIND_SKIP_DOTENV=1` 跳过 `.env`。
+- `backend/agent.js`：编排聊天回答和研究生成。在模型调用前执行后端交易建议安全护栏。
+- `backend/prompts.js`：定义投资安全规则，并构建聊天和研究 agent 的消息。
+- `backend/retrieval.js`：从 docs 和示例 JSON 构建本地文本语料库，进行词法打分，并格式化检索上下文。
+- `backend/safety.js`：后端权威安全护栏模块，集中维护交易建议类问题识别和拒答响应。
+- `backend/zhipuClient.js`：调用兼容 Zhipu 的 chat completions endpoint。没有 API key、API 报错或请求超时时返回结构化失败，超时错误为 `zhipu_timeout`。
 
-## Docs
+## 测试
 
-- `docs/agent-runtime.md`: Explains how the backend research agent is used in the product and how to run it locally.
-- `docs/agent-research-sop.md`: Internal research standard for company, industry, and investment-theme analysis.
-- `docs/research-output-schema.json`: Target structure for frontend-consumable research output.
-- `docs/nvidia-research-output-example.json`: Example research payload and local demo fallback payload. It must not be presented as the answer to unrelated user queries.
+- `tests/backend.test.js`：使用 Node 内置 `node:test` 和 `assert`。当前测试不依赖外部 API，不配置 `ZHIPU_API_KEY` 即可运行，覆盖 API 成功兜底、请求校验和未知路由。
+- 推荐命令：`node --test tests/backend.test.js`。
 
-## Memory Bank
+## 文档
 
-- `memory-bank/design-document.md`: Product design document derived from the PRD and current implementation.
-- `memory-bank/tech-stack.md`: Current and recommended technical stack.
-- `memory-bank/implementation-plan.md`: Step-by-step implementation plan for future AI developers.
-- `memory-bank/progress.md`: Running log of completed work and current project status.
-- `memory-bank/architecture.md`: This file. Explains the role of each project file and major architecture decisions.
+- `docs/agent-runtime.md`：说明后端研究 agent 如何在产品中使用，以及如何本地运行。
+- `docs/agent-research-sop.md`：公司、行业和投资主题分析的内部研究标准。
+- `docs/research-output-schema.json`：前端可消费研究输出的目标结构。
+- `docs/nvidia-research-output-example.json`：研究 payload 示例和本地 demo fallback payload。它不能被展示成无关用户查询的答案。
+- `docs/github-publish-checklist.md`：公开到 GitHub 前的安全检查、展示检查、推送步骤和部署建议。
 
-## Request Flow
+## 项目记忆
 
-### Static Page
+- `memory-bank/design-document.md`：由 PRD 和当前实现推导出的产品设计文档。
+- `memory-bank/tech-stack.md`：当前和推荐的技术栈。
+- `memory-bank/implementation-plan.md`：给未来 AI 开发者的分步实施计划。
+- `memory-bank/data-source-policy.md`：数据来源、可信度、时效性、数据库和检索策略。
+- `memory-bank/progress.md`：已完成工作和当前项目状态的持续记录。
+- `memory-bank/architecture.md`：本文档。解释每个项目文件的作用和主要架构决策。
 
-1. Browser requests `/`.
-2. `backend/server.js` serves `index.html`.
-3. Browser loads `styles.css` and `script.js`.
+## 请求流程
 
-### Chat
+### 静态页面
 
-1. User submits a question in the chat panel.
-2. `script.js` sends `POST /api/chat`.
-3. `backend/server.js` parses JSON and calls `answerChat`.
-4. `backend/agent.js` blocks trading-advice questions or retrieves context.
-5. `backend/prompts.js` builds model messages.
-6. `backend/zhipuClient.js` calls Zhipu if configured.
-7. Backend returns either a model answer or fallback answer.
-8. Frontend displays the response with a disclaimer.
+1. 浏览器请求 `/`。
+2. `backend/server.js` 提供 `index.html`。
+3. 浏览器加载 `styles.css` 和 `script.js`。
+4. `script.js` 读取 `docs/nvidia-research-output-example.json`，用样例 payload 渲染首屏公司信息、概览、业务卡片、风险卡片、数据新鲜度和来源审计。
 
-### Research
+### 聊天
 
-1. Caller sends `POST /api/research`.
-2. `backend/agent.js` reads the research SOP and schema.
-3. Local retrieval supplies relevant context.
-4. Zhipu is called if configured.
-5. If unavailable, the NVIDIA sample payload is returned as a demo fallback only.
+1. 用户在聊天面板提交问题。
+2. `script.js` 发送 `POST /api/chat`。
+3. `backend/server.js` 解析 JSON 并调用 `answerChat`。
+4. `backend/agent.js` 拦截交易建议类问题，或检索上下文。
+5. `backend/prompts.js` 构建模型消息。
+6. 如果已配置，`backend/zhipuClient.js` 调用 Zhipu。
+7. 后端返回模型回答或兜底回答。
+8. 前端展示回答和免责声明。
 
-## Key Architecture Constraints
+### 研究
 
-- API keys must never be exposed in frontend files.
-- Backend safety guardrails are authoritative.
-- Frontend fallback safety is useful but not sufficient by itself.
-- Current financial data should not be treated as fresh unless connected to a verified data source.
-- The current static page should evolve toward search-first structured payload rendering for companies, industries, and themes.
+1. 调用方发送 `POST /api/research`。
+2. `backend/agent.js` 读取研究 SOP 和 schema。
+3. 本地检索提供相关上下文。
+4. 如果已配置，调用 Zhipu。
+5. 如果不可用，则仅以 demo fallback 形式返回 NVIDIA 示例 payload。
+6. 前端收到 `payload` 后，会尝试更新公司信息、概览、业务卡片、风险卡片、数据时效性和来源审计；缺失字段保留页面静态兜底内容。
+
+## 关键架构约束
+
+- API key 绝不能暴露在前端文件里。
+- 后端安全护栏是权威层。
+- 前端兜底安全能力只用于 API 不可用时的用户体验，不能替代后端安全层。
+- 当前金融数据不能被视为新鲜数据，除非接入经过验证的数据源。
+- 研究结果必须记录来源、可信度和时效性；来源默认按模块折叠展示。
+- 资料不足时应提示缺少资料，并引导用户提供资料继续研究，不能编造事实。
+- 当前静态页面应逐步演进为搜索优先的结构化 payload 渲染，支持公司、行业和主题。
+- 第 6 步已完成第一批结构化渲染切片；后续模块应继续复用 `data-research-field` 或更明确的组件锚点，避免把展示内容写死在页面里。
+- 当前阶段用户要求先收紧到 NVIDIA 单公司优化；第 7 步已完成 NVIDIA 页面的来源可见性和数据时效性提示，但尚未接入真实外部刷新。

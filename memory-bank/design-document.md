@@ -1,139 +1,143 @@
-# Fin mind Product Design Document
+# Fin mind 产品设计文档
 
-## 1. Product Positioning
+## 1. 产品定位
 
-Fin mind is a search-first, plain-language AI research assistant for investment understanding. It helps users build a structured view of a company, industry, or investment theme, while explicitly avoiding direct investment advice.
+Fin mind 是一个搜索优先、用白话解释投资研究的 AI 助手。它帮助用户围绕公司、行业或投资主题建立结构化理解，同时明确避免直接投资建议。
 
-The current implementation uses NVIDIA as the default example, but the product direction is broader: users should be able to search for different companies, industries, and themes. It should feel like a patient research analyst sitting next to the user: clear, cautious, evidence-aware, and helpful without pretending to know what the user should trade.
+当前实现以 NVIDIA 作为默认示例，但产品方向更宽：用户应该能够搜索不同公司、行业和主题。它应该像一位坐在用户旁边的耐心研究员：清楚、谨慎、有证据意识、有帮助，但不会假装知道用户应该如何交易。
 
-## 2. Design Principles
+## 2. 设计原则
 
-1. Understanding before action: every module should help the user understand business quality, assumptions, risks, and uncertainty.
-2. Plain language first: financial terms must be explained without dumbing down the underlying idea.
-3. Safety by design: disclaimers, refusal behavior, and UI copy must consistently avoid trading advice.
-4. Evidence awareness: agent responses must be based on retrieved context and should say when information is stale or insufficient.
-5. Search-first expansion: the NVIDIA example should evolve into a reusable research result template for many companies, industries, and themes.
+1. 先理解，再行动：每个模块都应该帮助用户理解业务质量、假设、风险和不确定性。
+2. 白话优先：金融术语必须解释清楚，但不能把底层逻辑讲浅。
+3. 安全内建：免责声明、拒答行为和 UI 文案都必须持续避免交易建议。
+4. 证据意识：agent 回答必须基于检索上下文，并在信息过期或不足时说明。
+5. 搜索优先扩展：NVIDIA 示例应该演进成可复用的研究结果模板，支持多家公司、行业和主题。
 
-## 3. Information Architecture
+## 3. 信息架构
 
-### 3.1 Frontend Page Structure
+### 3.1 前端页面结构
 
-- Top navigation and global disclaimer.
-- Landing/search hero with product promise and research input.
-- Module entry grid.
-- Main content column with research sections.
-- Sticky or side chat panel for follow-up questions.
+- 顶部导航和全局免责声明。
+- 带产品承诺和研究输入框的首页/搜索 hero。
+- 模块入口网格。
+- 包含研究章节的主内容栏。
+- 用于追问的固定或侧边聊天面板。
 
-### 3.2 Research Sections
+### 3.2 研究章节
 
-- Company overview: explains what the company does and why it matters.
-- Business model: revenue sources, customers, and platform logic.
-- Historical performance: business and financial trend summary.
-- Price history: historical volatility and chart concepts, not trading signals.
-- Future drivers: growth assumptions and key variables.
-- Risk checklist: industry, competition, policy, supply chain, and valuation risk.
-- Recent events: classify news into long-term logic, short-term sentiment, and noise.
+- 公司概览：解释公司做什么，以及为什么重要。
+- 商业模式：收入来源、客户和平台逻辑。
+- 历史表现：业务和财务趋势总结。
+- 价格历史：历史波动和图表概念，不作为交易信号。
+- 未来驱动：增长假设和关键变量。
+- 风险清单：行业、竞争、政策、供应链和估值风险。
+- 近期事件：将新闻分为长期逻辑、短期情绪和噪音。
 
-### 3.3 AI Assistant
+### 3.3 AI 助手
 
-The chat assistant supports:
+聊天助手支持：
 
-- Preset question chips.
-- Module-level "learn more" buttons.
-- Free-form questions.
-- Trading-advice refusal.
-- Context-grounded answers.
-- Local fallback when the model API is unavailable.
+- 预设问题 chip。
+- 模块级“深入理解”按钮。
+- 自由输入问题。
+- 拒绝交易建议。
+- 基于上下文回答。
+- 模型 API 不可用时本地兜底。
 
-## 4. Core Flows
+## 4. 核心流程
 
-### 4.1 Search And Learn
+### 4.1 搜索并学习
 
-1. User opens the page.
-2. User enters a company, industry, or theme.
-3. Fin mind generates or loads a structured research result.
-4. User reads the overview and module cards.
-5. User jumps to a section that matches their question.
-6. User reads the plain-language explanation.
-7. User clicks a follow-up button to ask the assistant for deeper context.
+1. 用户打开页面。
+2. 用户输入公司、行业或主题。
+3. Fin mind 生成或加载结构化研究结果。
+4. 用户阅读概览和模块卡片。
+5. 用户跳转到符合自己问题的章节。
+6. 用户阅读白话解释。
+7. 用户点击追问按钮，请助手展开上下文。
 
-### 4.2 Ask A Follow-Up Question
+### 4.2 提出追问
 
-1. User enters a question or clicks a preset prompt.
-2. Frontend sends `POST /api/chat`.
-3. Backend blocks trading-advice questions early.
-4. Backend retrieves local context.
-5. Backend sends context and question to Zhipu if configured.
-6. Backend returns answer, context metadata, and source status.
-7. Frontend displays the response with a disclaimer note.
+1. 用户输入问题或点击预设问题。
+2. 前端发送 `POST /api/chat`。
+3. 后端先拦截交易建议类问题。
+4. 后端检索本地上下文。
+5. 如果已配置 Zhipu，后端将上下文和问题发送给 Zhipu。
+6. 后端返回回答、上下文元数据和来源状态。
+7. 前端展示回答，并附上免责声明提示。
 
-### 4.3 Generate Research Payload
+### 4.3 生成研究输出
 
-1. User or future UI submits a research query through `POST /api/research`.
-2. Backend reads the internal research SOP and output schema.
-3. Backend retrieves local context.
-4. Backend asks the model to produce a structured research payload.
-5. Backend returns the generated payload. If the model is unavailable, the current local fallback is the NVIDIA sample payload and should be presented as a demo fallback, not as the answer to every query.
+1. 用户或未来 UI 通过 `POST /api/research` 提交研究查询。
+2. 后端读取内部研究 SOP 和输出 schema。
+3. 后端检索本地上下文。
+4. 后端请求模型生成结构化研究 payload。
+5. 后端返回生成的 payload。如果模型不可用，当前本地兜底是 NVIDIA 示例 payload，并且应该作为演示兜底内容展示，而不是假装它是每个查询的答案。
 
-## 5. Data And Content Model
+## 5. 数据和内容模型
 
-The current frontend is mostly static, but the backend already points toward a structured research payload model. Future research pages should be driven by JSON fields such as:
+当前前端大部分仍是静态内容，但后端已经指向结构化研究 payload 模型。未来研究页面应该由 JSON 字段驱动，例如：
 
-- Entity metadata.
-- One-line explanation.
-- Business segments.
-- Industry-chain position.
-- Historical performance summary.
-- Financial metric explanations.
-- Price and volatility summary.
-- Growth drivers.
-- Risks and invalidation signals.
-- News/events.
-- Follow-up questions.
-- Source audit and freshness markers.
+- 实体元信息。
+- 一句话解释。
+- 业务分段。
+- 产业链位置。
+- 历史表现总结。
+- 财务指标解释。
+- 价格和波动总结。
+- 增长驱动。
+- 风险和反证信号。
+- 新闻/事件。
+- 追问问题。
+- 来源审计和新鲜度标记。
 
-The canonical shape should align with `docs/research-output-schema.json`.
+标准结构应与 `docs/research-output-schema.json` 对齐。
 
-## 6. Agent Behavior
+数据来源、可信度、时效性、数据库和检索策略以 `memory-bank/data-source-policy.md` 为准。前端来源展示默认折叠到模块内，每个模块至少展示来源摘要和风险提示。
 
-The agent must:
+## 6. Agent 行为规则
 
-- Answer from retrieved context.
-- Distinguish facts, inference, and uncertainty.
-- Explain jargon in ordinary language.
-- Refuse trading advice without ending the conversation.
-- Suggest research angles instead of actions.
-- Mark stale or insufficient information.
+agent 必须：
 
-The agent must not:
+- 基于检索上下文回答。
+- 区分事实、推断和不确定性。
+- 用普通语言解释术语。
+- 拒绝交易建议，但不中断对话。
+- 提供研究角度，而不是行动建议。
+- 标记过期或不足的信息。
+- 在资料不足时提示缺少哪些资料，并引导用户提供相关资料继续研究。
+- 可以做情景分析，但不能给投资动作。
 
-- Fabricate numbers.
-- Claim real-time knowledge unless connected to fresh data.
-- Recommend buying, selling, holding, adding, reducing, shorting, or timing entries.
-- Provide target prices, stop-loss, take-profit, or short-term predictions.
+agent 不得：
 
-## 7. Visual Design Direction
+- 编造数字。
+- 在没有连接新鲜数据源时声称具备实时知识。
+- 推荐买入、卖出、持有、加仓、减仓、做空或择时。
+- 提供目标价、止损、止盈或短期预测。
 
-The interface should feel like a research workspace, not a trading terminal:
+## 7. 视觉设计方向
 
-- Calm, readable, content-first layout.
-- Clear hierarchy between high-level summaries and deeper explanations.
-- Muted financial UI styling with restrained accent colors.
-- Cards only for repeated content or framed content blocks.
-- Charts should support understanding, not imply actionable signals.
-- Risk and disclaimer copy should be visible but not alarmist.
+界面应该像研究工作台，而不是交易终端：
 
-## 8. Current Implementation Notes
+- 平静、易读、内容优先。
+- 在高层总结和深入解释之间建立清晰层级。
+- 使用克制的金融工具风格和有限强调色。
+- 卡片只用于重复内容或真正需要框定的内容块。
+- 图表用于帮助理解，不暗示行动信号。
+- 风险和免责声明文案应该可见，但不过度吓人。
 
-- The current HTML page uses a fixed NVIDIA research narrative as a demo.
-- The chat panel calls the backend and falls back to local keyword answers.
-- The backend is dependency-light and uses Node's built-in HTTP server.
-- Zhipu integration is optional through `ZHIPU_API_KEY`.
-- Research generation exists as a backend foundation but is not yet wired into a full search-driven dynamic frontend flow.
+## 8. 当前实现说明
 
-## 9. Open Questions For Future Product Decisions
+- 当前 HTML 页面使用固定的 NVIDIA 研究叙事作为 demo。
+- 聊天面板会调用后端，并在失败时回退到本地关键词回答。
+- 后端保持轻依赖，使用 Node 内置 HTTP server。
+- Zhipu 集成通过 `ZHIPU_API_KEY` 可选启用。
+- 研究生成已经有后端基础，但尚未接入完整的搜索驱动动态前端流程。
 
-- The next product milestone should prioritize a real search-driven research flow while keeping the NVIDIA page as the default example.
-- Should Fin mind support multiple research modes, such as beginner mode and analyst mode?
-- Which data source should become the first external ingestion: filings, earnings transcripts, market data, or news?
-- Should saved research histories and user notes be included before deeper external data ingestion?
+## 9. 未来产品决策待确认
+
+- 下一阶段产品里程碑应该优先实现真实的搜索驱动研究流程，同时保留 NVIDIA 页面作为默认示例。
+- Fin mind 是否应该支持多种研究模式，例如新手模式和分析师模式？
+- 第一个外部数据接入应该选择什么：公告文件、财报电话会文字稿、市场数据，还是新闻？
+- 在更深入的数据接入之前，是否应该先支持保存研究历史和用户笔记？

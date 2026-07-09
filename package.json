@@ -1,0 +1,23 @@
+{
+  "name": "fin-mind",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Chinese AI research assistant prototype for understanding NVIDIA through structured, source-aware analysis.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test tests/backend.test.js",
+    "check": "node --check script.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "research",
+    "finance",
+    "vibe-coding",
+    "nvidia"
+  ],
+  "license": "UNLICENSED"
+}

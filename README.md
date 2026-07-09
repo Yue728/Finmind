@@ -1,0 +1,122 @@
+# Fin mind
+
+Fin mind 是一个中文 AI 投资研究助手原型。当前版本先聚焦单个公司：NVIDIA 英伟达。
+
+它的目标不是给买卖建议，而是帮助用户用白话理解一家公司的业务、产业链位置、财务线索、股价波动、近期事件和风险边界。
+
+## 当前状态
+
+- 默认展示 NVIDIA 英伟达研究页。
+- 支持后端 AI 追问，可接入智谱 chat completions API。
+- 无 API key 时会使用本地兜底回答，方便演示和开发。
+- 已有后端安全护栏，拦截买卖建议、目标价、止损止盈和短期预测类问题。
+- 页面已开始从结构化 payload 渲染公司概览、业务卡片、风险卡片、数据时效性和来源审计。
+- 当前数据仍是结构样例，需要接入最新官方披露、市场数据和新闻源后才能作为正式研究。
+
+## 为什么这是一个 vibe coding 项目
+
+这个仓库不只展示最终代码，也保留了 AI 协作开发过程：
+
+- `PRD.md`：产品需求文档。
+- `memory-bank/design-document.md`：产品设计文档。
+- `memory-bank/tech-stack.md`：技术栈选择。
+- `memory-bank/implementation-plan.md`：分步实施计划。
+- `memory-bank/progress.md`：实际完成进度。
+- `memory-bank/architecture.md`：项目结构和架构说明。
+- `memory-bank/data-source-policy.md`：数据来源、可信度和时效性规则。
+
+这些文件是项目的一部分，用来让后续 AI developer 能接着上下文继续推进。
+
+## 功能边界
+
+Fin mind 可以：
+
+- 解释公司做什么。
+- 拆解业务和产业链位置。
+- 用通俗语言解释金融术语。
+- 帮用户理解风险、反证信号和数据时效性。
+- 做研究框架和情景分析。
+
+Fin mind 不会：
+
+- 推荐买入、卖出、持有、加仓、减仓或做空。
+- 输出目标价。
+- 设计止损止盈。
+- 预测短期涨跌。
+- 提供个性化投资建议。
+
+## 本地运行
+
+需要 Node.js 20 或以上版本。
+
+```bash
+npm start
+```
+
+打开：
+
+```text
+http://127.0.0.1:4173
+```
+
+如果想启用模型回答，在项目根目录创建 `.env`：
+
+```bash
+ZHIPU_API_KEY=replace_with_your_zhipu_api_key
+ZHIPU_MODEL=glm-4-flash
+ZHIPU_BASE_URL=https://open.bigmodel.cn/api/paas/v4/chat/completions
+PORT=4173
+```
+
+不要提交 `.env`。真实 API key 只能留在本地或部署平台的环境变量里。
+
+## 测试
+
+```bash
+npm test
+```
+
+语法检查：
+
+```bash
+npm run check
+```
+
+当前测试覆盖：
+
+- 交易建议类问题的后端安全护栏。
+- 无 API key 时 `/api/chat` 的本地兜底。
+- 无 API key 时 `/api/research` 的 NVIDIA 示例 payload。
+- API 请求校验。
+- 静态路由 404 行为。
+
+## 项目结构
+
+```text
+backend/                 Node 后端和 agent 编排
+docs/                    研究 SOP、schema 和 NVIDIA 示例 payload
+memory-bank/             vibe coding 项目记忆
+tests/                   Node 内置测试
+index.html               主页面
+styles.css               页面样式
+script.js                前端交互和 payload 渲染
+PRD.md                   产品需求文档
+AGENTS.md / CLAUDE.md    AI developer 工作规则
+```
+
+## 部署建议
+
+这个项目目前包含 Node 后端，因此更适合部署到 Render、Railway、Fly.io 这类可以运行后端服务的平台。
+
+GitHub Pages 只适合纯静态版本，无法安全保存 API key，也不能运行 `/api/chat` 和 `/api/research`。
+
+## 公开前注意事项
+
+- 确认 `.env` 没有被提交。
+- 确认 git 历史里没有真实 API key。
+- 在部署平台里用环境变量配置 `ZHIPU_API_KEY`。
+- 如果公开展示，请明确说明当前数据是结构样例，不是实时金融数据。
+
+## License
+
+当前还没有选择开源许可证。公开仓库后，除非另行添加许可证，默认保留全部权利。

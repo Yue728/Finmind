@@ -1,4 +1,11 @@
-async function callZhipuChat({ apiKey, baseUrl, model, messages, temperature = 0.35 }) {
+async function callZhipuChat({
+  apiKey,
+  baseUrl,
+  model,
+  messages,
+  temperature = 0.35,
+  timeoutMs = 25000,
+}) {
   if (!apiKey) {
     return {
       ok: false,
@@ -7,18 +14,34 @@ async function callZhipuChat({ apiKey, baseUrl, model, messages, temperature = 0
     };
   }
 
-  const response = await fetch(baseUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature,
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response;
+
+  try {
+    response = await fetch(baseUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature,
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      text: "",
+      error: error.name === "AbortError" ? "zhipu_timeout" : error.message || "zhipu_request_failed",
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 
   const payload = await response.json().catch(() => ({}));
 

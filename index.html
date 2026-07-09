@@ -25,19 +25,40 @@
           <p>
             从公司业务、行业位置、财务历史、股价波动、新闻节奏和风险边界出发，帮助你建立理解框架，而不是替你做交易决定。
           </p>
-          <a class="primary-link" href="#overview">进入英伟达公司档案</a>
+          <form class="research-search" id="researchSearchForm">
+            <label class="research-search__label" for="researchSearchInput">搜索公司、行业或主题</label>
+            <div class="research-search__row">
+              <input
+                id="researchSearchInput"
+                type="search"
+                placeholder="例如：NVIDIA、AI 芯片、云计算、新能源车"
+                autocomplete="off"
+              />
+              <button type="submit">研究</button>
+            </div>
+            <div class="research-examples" aria-label="示例搜索">
+              <button type="button" data-search-query="NVIDIA">NVIDIA</button>
+              <button type="button" data-search-query="AI 芯片">AI 芯片</button>
+              <button type="button" data-search-query="云计算">云计算</button>
+              <button type="button" data-search-query="新能源车">新能源车</button>
+            </div>
+          </form>
+          <p class="research-status" id="researchStatus" role="status" aria-live="polite">
+            当前展示 NVIDIA 英伟达示例。搜索功能已接入后端研究接口，内容仍会遵守“不构成投资建议”的边界。
+          </p>
+          <a class="primary-link" href="#overview">查看当前示例档案</a>
         </div>
         <div class="landing-hero__visual" aria-hidden="true">
           <div class="company-card">
             <div class="company-card__header">
               <span class="company-logo">NV</span>
               <div>
-                <p class="company-card__name">NVIDIA 英伟达</p>
-                <p class="company-card__ticker">NASDAQ: NVDA</p>
+                <p class="company-card__name" data-research-field="card-name">NVIDIA 英伟达</p>
+                <p class="company-card__ticker" data-research-field="card-ticker">NASDAQ: NVDA</p>
               </div>
             </div>
-            <p class="company-card__tagline">AI 时代的算力基础设施提供者</p>
-            <p class="company-card__meta">当前版本：仅对英伟达提供深度档案</p>
+            <p class="company-card__tagline" data-research-field="card-tagline">AI 时代的算力基础设施提供者</p>
+            <p class="company-card__meta" data-research-field="card-meta">当前版本：默认展示英伟达示例，可搜索其他研究对象</p>
           </div>
         </div>
       </section>
@@ -75,14 +96,14 @@
           <section class="company-hero">
             <div class="company-hero__copy">
               <p class="eyebrow">公司深度档案</p>
-              <h1>NVIDIA 英伟达</h1>
-              <p class="ticker">NASDAQ: NVDA</p>
-              <p class="company-summary">
+              <h1 data-research-field="entity-name">NVIDIA 英伟达</h1>
+              <p class="ticker" data-research-field="entity-ticker">NASDAQ: NVDA</p>
+              <p class="company-summary" data-research-field="entity-summary">
                 全球领先的 GPU 与 AI 计算平台公司，是当前 AI 大模型时代的核心算力供应商之一。
               </p>
               <div class="tag-row">
-                <span class="tag">算力芯片层</span>
-                <span class="muted">位于 AI 产业链底层，为云平台和 AI 应用提供高性能计算能力。</span>
+                <span class="tag" data-research-field="entity-industry">算力芯片层</span>
+                <span class="muted" data-research-field="entity-takeaway">位于 AI 产业链底层，为云平台和 AI 应用提供高性能计算能力。</span>
               </div>
             </div>
             <p class="local-disclaimer">
@@ -102,12 +123,12 @@
 
           <section class="section-card" id="overview">
             <div class="section-card__header">
-              <h2>公司一眼看懂</h2>
+              <h2 data-research-field="overview-title">公司一眼看懂</h2>
             </div>
-            <p>
+            <p data-research-field="overview-summary">
               英伟达最早以图形处理器 GPU 闻名，如今 GPU 已经成为训练和运行 AI 大模型的重要计算底座。它不仅卖芯片，也提供软件、网络互联和完整计算平台。
             </p>
-            <p>
+            <p data-research-field="overview-explanation">
               如果把 AI 产业链想成五层蛋糕，英伟达主要站在最底层的算力芯片层。上面的云平台、模型公司和应用开发者，都需要稳定、强大的计算资源来支撑产品。
             </p>
             <div class="cake-stack" aria-label="AI 五层蛋糕结构">
@@ -119,20 +140,21 @@
             </div>
             <div class="plain-explainer">
               <h3>给普通投资者的一句话</h3>
-              <p>
+              <p data-research-field="overview-takeaway">
                 研究英伟达，不只是看“AI 热不热”，更要看 AI 投入能不能持续、客户为什么离不开它、以及市场已经把多少乐观预期提前计入价格。
               </p>
             </div>
-            <div class="deep-link-row">
+            <div class="module-audit" data-research-field="overview-audit"></div>
+            <div class="deep-link-row" data-research-field="overview-actions">
               <button class="learn-more" data-question="请用更深入但通俗的方式解释英伟达在 AI 产业链里的位置">深入理解：产业链位置</button>
             </div>
           </section>
 
           <section class="section-card" id="business">
             <div class="section-card__header">
-              <h2>这家公司怎么赚钱</h2>
+              <h2 data-research-field="business-title">这家公司怎么赚钱</h2>
             </div>
-            <p>
+            <p data-research-field="business-summary">
               英伟达的收入主要来自数据中心和游戏业务，汽车、专业可视化等业务构成补充。真正的核心逻辑，是把高性能芯片、系统和软件生态打包成 AI 计算平台。
             </p>
             <div class="share-bar" aria-label="业务收入占比示意">
@@ -142,7 +164,7 @@
               <span style="--width: 3%; --color: #af52de">3%</span>
               <span style="--width: 1%; --color: #8e8e93">1%</span>
             </div>
-            <div class="business-list">
+            <div class="business-list" data-research-field="business-list">
               <article>
                 <div>
                   <h3>Data Center 数据中心 · 占比 78%</h3>
@@ -179,6 +201,7 @@
                 对英伟达来说，数据中心占比上升说明 AI 基础设施需求成为核心变量，游戏业务则更容易受到消费周期影响。
               </p>
             </details>
+            <div class="module-audit" data-research-field="business-audit"></div>
           </section>
 
           <section class="section-card" id="history">
@@ -397,7 +420,7 @@
             <p class="risk-note">
               本模块旨在帮助你全面理解不确定性来源，不代表对未来结果的预测。
             </p>
-            <div class="risk-list">
+            <div class="risk-list" data-research-field="risk-list">
               <article>
                 <span>行业</span>
                 <h3>AI 算力需求低于预期</h3>
@@ -423,7 +446,8 @@
                 <p><strong>触发情形：</strong>业绩指引不及预期、利率上行或科技股风险偏好下降。</p>
               </article>
             </div>
-            <div class="deep-link-row">
+            <div class="module-audit" data-research-field="risk-audit"></div>
+            <div class="deep-link-row" data-research-field="risk-actions">
               <button class="learn-more" data-question="请帮我把英伟达的风险清单按行业、竞争、政策、估值四类重新解释一遍">深入理解：风险框架</button>
             </div>
           </section>
@@ -481,6 +505,32 @@
             <div class="deep-link-row">
               <button class="learn-more" data-question="请用通俗语言讲讲如何判断英伟达新闻属于长期逻辑、短期情绪还是噪音">深入理解：新闻分类方法</button>
             </div>
+          </section>
+
+          <section class="section-card" id="source-audit">
+            <div class="section-card__header">
+              <h2>数据时效性与来源</h2>
+            </div>
+            <p class="muted" data-research-field="freshness-summary">
+              当前示例需要接入最新官方披露、市场数据和新闻源后才能用于正式研究。
+            </p>
+            <div class="freshness-grid" data-research-field="freshness-grid">
+              <article>
+                <span>整体状态</span>
+                <strong>需要刷新</strong>
+                <p>页面内容用于结构示例，不代表实时准确数据。</p>
+              </article>
+            </div>
+            <details class="source-details" open>
+              <summary>查看来源审计</summary>
+              <div class="source-list" data-research-field="source-list"></div>
+            </details>
+            <details class="source-details">
+              <summary>缺少或待刷新资料</summary>
+              <ul class="missing-source-list" data-research-field="missing-source-list">
+                <li>最新财报、新闻、市场数据和 transcript 仍需要刷新。</li>
+              </ul>
+            </details>
           </section>
         </section>
 

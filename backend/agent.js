@@ -4,21 +4,7 @@ const { getConfig } = require("./config");
 const { callZhipuChat } = require("./zhipuClient");
 const { buildChatMessages, buildResearchMessages } = require("./prompts");
 const { formatContext, retrieve } = require("./retrieval");
-
-function looksLikeBlockedTradingQuestion(question) {
-  return [
-    "该不该买",
-    "该不该卖",
-    "买入",
-    "卖出",
-    "止损",
-    "止盈",
-    "目标价",
-    "预测股价",
-    "会涨吗",
-    "会跌吗",
-  ].some((pattern) => question.includes(pattern));
-}
+const { buildTradingAdviceRefusal, isTradingAdviceQuestion } = require("./safety");
 
 function readDoc(rootDir, relativePath) {
   return fs.readFileSync(path.join(rootDir, relativePath), "utf8");
@@ -27,12 +13,8 @@ function readDoc(rootDir, relativePath) {
 async function answerChat({ question, currentEntity = "NVIDIA 英伟达" }) {
   const config = getConfig();
 
-  if (looksLikeBlockedTradingQuestion(question)) {
-    return {
-      answer: "这个问题涉及买卖建议或短期价格判断，我不能直接给交易结论。我们可以换个角度看：这家公司靠什么赚钱、增长假设是什么、哪些风险会推翻原来的判断，以及你需要重点跟踪哪些信号。",
-      used_context: [],
-      source: "safety_guardrail",
-    };
+  if (isTradingAdviceQuestion(question)) {
+    return buildTradingAdviceRefusal();
   }
 
   const chunks = retrieve({
@@ -94,6 +76,7 @@ async function runResearch({ query }) {
     model: config.zhipuModel,
     messages,
     temperature: 0.2,
+    timeoutMs: 30000,
   });
 
   if (!completion.ok) {

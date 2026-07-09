@@ -1,172 +1,201 @@
-# Fin mind Implementation Plan
+# Fin mind 实施计划
 
-## Rules For AI Developers
+## AI 开发者规则
 
-- Before writing any code, read every file in `memory-bank/`.
-- Before writing any code, read `AGENTS.md`.
-- Complete only one step at a time.
-- Each step must include verification.
-- Do not start the next step until the user confirms verification passed.
-- After each completed step, update `memory-bank/progress.md`.
-- After each major feature or architecture change, update `memory-bank/architecture.md`.
-- Do not add buy/sell advice, target prices, stop-loss, take-profit, or short-term price prediction features.
-- Do not invent current financial data. Mark data as stale or needing refresh when appropriate.
+- 写任何代码前，必须阅读 `memory-bank/` 里的所有文件。
+- 写任何代码前，必须阅读 `AGENTS.md`。
+- 写任何数据接入、检索或研究生成逻辑前，必须阅读 `memory-bank/data-source-policy.md`。
+- 每次只完成一个步骤。
+- 每个步骤都必须包含验证。
+- 在用户确认验证通过前，不要开始下一步。
+- 每完成一个步骤后，更新 `memory-bank/progress.md`。
+- 每完成一个重大功能或架构变更后，更新 `memory-bank/architecture.md`。
+- 不要添加买入/卖出建议、目标价、止损、止盈或短期价格预测功能。
+- 不要编造当前金融数据。数据过期或需要刷新时，必须明确标记。
 
-## Step 1: Establish Project Memory And Baseline
+## 第 1 步：建立项目记忆与基线
 
-Goal: Make the current repository understandable to future agents.
+目标：让未来接手的 agent 能看懂当前仓库。
 
-Instructions:
+指令：
 
-- Confirm `PRD.md` exists at the project root.
-- Confirm `memory-bank/design-document.md`, `memory-bank/tech-stack.md`, `memory-bank/implementation-plan.md`, `memory-bank/progress.md`, and `memory-bank/architecture.md` exist.
-- Confirm `AGENTS.md` and `CLAUDE.md` exist and require reading `memory-bank/` before code changes.
-- Ensure `.gitignore` excludes `.DS_Store`, `.env`, and dependency folders.
-- Do not change product behavior in this step.
+- 确认项目根目录存在 `PRD.md`。
+- 确认存在 `memory-bank/design-document.md`、`memory-bank/tech-stack.md`、`memory-bank/implementation-plan.md`、`memory-bank/data-source-policy.md`、`memory-bank/progress.md` 和 `memory-bank/architecture.md`。
+- 确认存在 `AGENTS.md` 和 `CLAUDE.md`，并且它们要求写代码前阅读 `memory-bank/`。
+- 确保 `.gitignore` 排除 `.DS_Store`、`.env` 和依赖目录。
+- 这一步不要改变产品行为。
 
-Verification:
+验证：
 
-- Run `find . -maxdepth 2 -type f | sort` and confirm all baseline files are present.
-- Run `git status --short` and confirm only intentional project files are untracked or modified.
-- If committing, ensure `.DS_Store` is not staged.
+- 运行 `find . -maxdepth 2 -type f | sort`，确认所有基线文件都存在。
+- 运行 `git status --short`，确认只有预期的项目文件处于未跟踪或已修改状态。
+- 如果要提交，确保 `.DS_Store` 没有被暂存。
 
-## Step 2: Add Backend Smoke Tests
+## 第 2 步：添加后端冒烟测试
 
-Goal: Protect the current backend behavior before making product changes.
+目标：在修改产品行为前，先保护当前后端行为。
 
-Instructions:
+指令：
 
-- Add a minimal test file using Node's built-in `node:test` and `assert`.
-- Test that trading-advice questions sent to the chat logic return the safety guardrail source.
-- Test that `/api/chat` can return a fallback answer when `ZHIPU_API_KEY` is not configured.
-- Test that `/api/research` returns the sample fallback payload when no API key is configured.
-- Keep tests dependency-free.
+- 使用 Node 内置的 `node:test` 和 `assert` 添加一个最小测试文件。
+- 测试发送到聊天逻辑的交易建议类问题会返回安全护栏来源。
+- 测试未配置 `ZHIPU_API_KEY` 时，`/api/chat` 可以返回兜底回答。
+- 测试未配置 API key 时，`/api/research` 会返回示例兜底 payload。
+- 测试不要引入额外依赖。
 
-Verification:
+验证：
 
-- Run the Node test command chosen for the project.
-- Confirm all tests pass without a Zhipu API key.
-- Confirm no real external API call is required for tests.
+- 运行项目选定的 Node 测试命令。
+- 确认不配置 Zhipu API key 时，所有测试都能通过。
+- 确认测试不需要真实外部 API 调用。
 
-## Step 3: Improve API Error Handling And Request Validation
+## 第 3 步：改进 API 错误处理和请求校验
 
-Goal: Make backend behavior more predictable without changing the product concept.
+目标：在不改变产品概念的前提下，让后端行为更可预测。
 
-Instructions:
+指令：
 
-- Validate JSON request bodies for `/api/chat` and `/api/research`.
-- Return clear `400` errors for invalid JSON or missing required fields.
-- Keep successful response shapes backward-compatible with the frontend.
-- Ensure path traversal protection remains intact for static files.
+- 校验 `/api/chat` 和 `/api/research` 的 JSON 请求体。
+- 对无效 JSON 或缺少必填字段的请求返回清晰的 `400` 错误。
+- 保持成功响应的结构与当前前端兼容。
+- 确保静态文件服务的路径穿越保护仍然有效。
 
-Verification:
+验证：
 
-- Add or update tests for invalid JSON, missing question, missing query, and unknown routes.
-- Run all backend tests.
-- Manually start the server and confirm the page still loads.
+- 为无效 JSON、缺少 question、缺少 query 和未知路由添加或更新测试。
+- 运行所有后端测试。
+- 手动启动服务器，确认页面仍能正常加载。
 
-## Step 4: Centralize Safety Guardrails
+## 第 4 步：集中安全护栏逻辑
 
-Goal: Avoid duplicated trading-advice blocking logic between frontend and backend.
+目标：避免前端和后端重复维护交易建议拦截逻辑。
 
-Instructions:
+指令：
 
-- Keep the backend as the authoritative safety layer.
-- If frontend keyword blocking remains, document it as a user-experience fallback only.
-- Move shared safety terms into a clearly named backend helper if useful.
-- Ensure refusal messages are helpful and redirect users to research framing.
+- 保持后端作为权威安全层。
+- 如果前端仍保留关键词拦截，需要把它记录为用户体验层的兜底能力。
+- 如有必要，将共享安全词条移动到命名清晰的后端 helper 中。
+- 确保拒答信息仍然有帮助，并能把用户引导回研究框架。
 
-Verification:
+验证：
 
-- Test representative blocked questions in backend tests.
-- Manually ask at least three blocked questions in the UI and confirm no trading advice appears.
-- Manually ask a normal research question and confirm it still receives a useful answer.
+- 在后端测试里覆盖代表性的被拦截问题。
+- 在 UI 中手动提至少 3 个被拦截问题，确认不会出现交易建议。
+- 手动提一个正常研究问题，确认仍然能得到有用回答。
 
-## Step 5: Add The Search-First Entry Flow
+## 第 5 步：添加搜索优先入口流程
 
-Goal: Make the product direction clear in the UI by letting users search for a company, industry, or theme.
+目标：通过 UI 明确产品方向，让用户可以搜索公司、行业或主题。
 
-Instructions:
+指令：
 
-- Add a prominent search input to the first viewport.
-- Allow example searches such as NVIDIA, AI chips, cloud computing, and new energy vehicles.
-- On submit, call `POST /api/research` with the user's query.
-- If the API returns the local NVIDIA fallback because no model key is configured, clearly label it as demo fallback content.
-- Preserve the existing NVIDIA content as the default example state.
-- Do not add user accounts, saved searches, or external data ingestion in this step.
+- 在首屏添加醒目的搜索输入框。
+- 支持示例搜索，例如 NVIDIA、AI 芯片、云计算、新能源车。
+- 提交时，用用户输入调用 `POST /api/research`。
+- 如果因为没有配置模型 key，API 返回本地 NVIDIA 兜底内容，必须清楚标记它是演示兜底内容。
+- 保留现有 NVIDIA 内容作为默认示例状态。
+- 这一步不要添加用户账号、保存搜索或外部数据接入。
 
-Verification:
+验证：
 
-- Start the server and load the page.
-- Submit a NVIDIA query and confirm the page remains coherent.
-- Submit a non-NVIDIA query with no API key and confirm the UI does not pretend the NVIDIA fallback is the requested entity.
-- Confirm chat buttons, custom chat, and section navigation still work.
-- If automated browser tooling is available, capture a desktop and mobile screenshot for visual sanity.
+- 启动服务器并加载页面。
+- 提交 NVIDIA 查询，确认页面仍然连贯。
+- 在没有 API key 的情况下提交非 NVIDIA 查询，确认 UI 不会假装 NVIDIA 兜底内容就是用户查询对象。
+- 确认聊天按钮、自定义聊天和页面分区导航仍然可用。
+- 如果有可用的自动化浏览器工具，截取桌面和移动端截图做视觉检查。
 
-## Step 6: Make Research Results Data-Driven
+## 第 6 步：让研究结果数据驱动
 
-Goal: Render search results from structured research payloads instead of fixed page copy.
+目标：用结构化研究 payload 渲染搜索结果，而不是固定页面文案。
 
-Instructions:
+指令：
 
-- Choose a small first slice, such as entity metadata, overview, business or industry segments, and risk list.
-- Move that slice into a local JSON file or reuse the existing sample payload if practical.
-- Render the selected slice through JavaScript.
-- Align frontend fields with `docs/research-output-schema.json`.
-- Add safe fallback content when fields are missing.
-- Keep all investment disclaimers visible.
+- 先选择一个小切片，例如实体元信息、概览、业务/行业分段和风险清单。
+- 将该切片移入本地 JSON 文件，或在合适时复用现有示例 payload。
+- 通过 JavaScript 渲染选中的切片。
+- 让前端字段与 `docs/research-output-schema.json` 对齐。
+- 字段缺失时添加安全的兜底内容。
+- 保持所有投资风险提示可见。
 
-Verification:
+验证：
 
-- Test with `docs/nvidia-research-output-example.json`.
-- Confirm missing optional fields do not break rendering.
-- Confirm blocked trading questions still route to safe responses.
+- 使用 `docs/nvidia-research-output-example.json` 测试。
+- 确认缺少可选字段时不会破坏渲染。
+- 确认被拦截的交易建议问题仍然进入安全回答。
 
-## Step 7: Add Freshness And Source Visibility
+## 第 7 步：添加数据新鲜度与来源可见性
 
-Goal: Make data recency and evidence quality visible to users.
+目标：让用户能看到数据时效性和证据质量。
 
-Instructions:
+指令：
 
-- Surface freshness markers from payloads where available.
-- Add source audit display for research outputs.
-- Make stale data visually clear without making the page feel broken.
-- Keep copy plain-language and non-alarmist.
+- 按 `memory-bank/data-source-policy.md` 执行来源优先级、可信度和时效性规则。
+- 在可用时展示 payload 中的新鲜度标记。
+- 为研究结果添加按模块折叠的来源审计展示。
+- 每个研究模块至少展示来源摘要和风险提示。
+- 遇到来源冲突时，标记冲突，优先推荐更高可信度来源，并保留其他口径供用户选择。
+- 让过期数据在视觉上清楚可见，但不要让页面显得损坏。
+- 文案保持白话、克制，不制造恐慌。
 
-Verification:
+验证：
 
-- Use sample data with `needs_refresh` markers and confirm the UI displays them.
-- Confirm the UI does not claim real-time accuracy.
-- Confirm source audit content is readable on desktop and mobile.
+- 使用带 `needs_refresh` 标记的示例数据，确认 UI 能显示这些标记。
+- 使用带来源冲突的示例数据，确认 UI 能标记冲突并折叠展示不同口径。
+- 确认 UI 不声称数据具备实时准确性。
+- 确认来源审计内容在桌面端和移动端都可读。
 
-## Step 8: Improve Multi-Entity Research Quality
+## 第 8 步：接入第一版外部数据源
 
-Goal: Make search useful for multiple companies, industries, and themes.
+目标：让研究结果可以基于本地文件、搜索和金融 API 获取更真实且更及时的数据。
 
-Instructions:
+指令：
 
-- Add loading, success, empty, and error states.
-- Preserve safe fallback behavior when the model API is unavailable.
-- Handle companies, industries, and themes with different result labels and module emphasis.
-- Ensure ambiguous inputs ask for clarification or mark uncertainty.
+- 建立统一的数据源接口，支持本地文件、搜索结果和金融 API。
+- 美股公司优先接入 SEC EDGAR；公司官网和 Yahoo Finance 可作为早期补充来源。
+- 为新闻、财务、价格、公告和 transcript 预留可替换的 provider。
+- 保存原始来源文档、抽取后的证据片段、研究结果 payload、缓存新闻、财报数据、用户搜索历史和用户笔记的数据模型设计。
+- 检索策略采用关键词 + 向量混合检索；如果暂时未实现向量检索，必须在文档中标注为后续待做。
+- 添加加载、成功、空结果和错误状态。
+- 模型 API 不可用时，保留安全兜底行为。
+- 对资料不足的对象，给出资料不足提示，并引导用户提供相关资料继续研究。
 
-Verification:
+验证：
 
-- Test at least one company query and one industry/theme query.
-- Confirm ambiguous inputs are handled with uncertainty rather than silent assumptions.
-- Confirm the NVIDIA default example remains available.
+- 至少测试一个美股科技公司查询，并确认官方披露来源优先。
+- 至少测试一个新闻刷新场景，并确认新闻优先最近 14 天。
+- 至少测试一个资料不足的对象，确认系统不会编造数据。
+- 确认 NVIDIA 默认示例仍然可用。
 
-## Step 9: Decide Next Product Expansion
+## 第 9 步：提升多对象研究质量
 
-Goal: Use the prototype to choose the next major direction.
+目标：让搜索对多家公司、多个行业、多个主题和细分产业链环节都真正有用。
 
-Instructions:
+指令：
 
-- Review user feedback and implementation friction.
-- Decide whether to prioritize deeper research quality, user notes, saved histories, or external data ingestion.
-- Update `PRD.md`, `memory-bank/design-document.md`, and this implementation plan accordingly.
+- 优先支持科技题材下的优质公司，市场范围包括美股、A 股和港股。
+- 支持行业和主题细化到 ASIC 等产业链环节，并逐步构建完整产业链图谱。
+- 对公司、行业、主题和产业链环节使用不同的结果标签和模块重点。
+- 确保歧义输入会要求澄清，或明确标记不确定性。
+- 允许情景分析，但不得给投资动作。
 
-Verification:
+验证：
 
-- Confirm the chosen direction is documented.
-- Confirm `memory-bank/progress.md` records the decision and reasoning.
+- 至少测试一个公司查询、一个行业查询和一个产业链环节查询。
+- 确认歧义输入会以不确定性处理，而不是静默假设。
+- 确认情景分析不包含买卖建议、目标价、止损止盈或短期预测。
+- 确认 NVIDIA 默认示例仍然可用。
+
+## 第 10 步：决定下一阶段产品扩展方向
+
+目标：用原型反馈选择下一条主线。
+
+指令：
+
+- 回顾用户反馈和实现过程中的阻力。
+- 决定下一步优先做更深的研究质量、用户笔记、保存历史，还是外部数据接入。
+- 相应更新 `PRD.md`、`memory-bank/design-document.md` 和本实施计划。
+
+验证：
+
+- 确认选定方向已写入文档。
+- 确认 `memory-bank/progress.md` 记录了该决定和理由。

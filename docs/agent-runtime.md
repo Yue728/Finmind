@@ -1,4 +1,4 @@
-# Fin mind Agent Runtime
+# Fin mind Agent 运行说明
 
 本文件说明后端研究 agent 在产品里怎么使用。
 
@@ -80,6 +80,17 @@ ZHIPU_API_KEY="你的智谱 API Key" \
 ZHIPU_MODEL="glm-4-flash" \
 node backend/server.js
 ```
+
+也可以在项目根目录创建 `.env` 文件：
+
+```bash
+ZHIPU_API_KEY="你的智谱 API Key"
+ZHIPU_MODEL="glm-4-flash"
+ZHIPU_BASE_URL="https://open.bigmodel.cn/api/paas/v4/chat/completions"
+PORT=4173
+```
+
+`.env` 已加入 `.gitignore`，不要提交真实 API Key。
 
 然后访问：
 
